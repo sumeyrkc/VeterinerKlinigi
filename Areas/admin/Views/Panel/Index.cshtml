@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<h2 class="mb-4">Admin Paneli</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <h6 class="card-title">Hizmetler</h6>
+                <p class="display-6 mb-0">@ViewBag.HizmetSayisi</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h6 class="card-title">Veterinerler</h6>
+                <p class="display-6 mb-0">@ViewBag.VeterinerSayisi</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-info">
+            <div class="card-body">
+                <h6 class="card-title">Evcil Hayvanlar</h6>
+                <p class="display-6 mb-0">@ViewBag.HayvanSayisi</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-bg-warning">
+            <div class="card-body">
+                <h6 class="card-title">Bekleyen Randevular</h6>
+                <p class="display-6 mb-0">@ViewBag.BekleyenRandevu</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4>Yönetim</h4>
+<div class="list-group">
+    <a class="list-group-item list-group-item-action" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Klinik" asp-action="Edit">Klinik Bilgileri</a>
+    <a class="list-group-item list-group-item-action" asp-controller="Randevular" asp-action="Index">Randevular</a>
+</div>

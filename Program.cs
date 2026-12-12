@@ -48,6 +48,16 @@ else
 }
 
 app.UseHttpsRedirection();
+// Identity'nin hazır kayıt sayfasına gelen herkesi kendi kayıt sayfamıza yönlendir
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/Identity/Account/Register"))
+    {
+        context.Response.Redirect("/Hesap/Kayit");
+        return;
+    }
+    await next();
+});
 app.UseRouting();
 
 app.UseAuthentication();   // Kimsin? (giriş kontrolü)
