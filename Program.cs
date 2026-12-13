@@ -27,7 +27,14 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddRoles<IdentityRole>()                              // rol desteğini aç
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // .NET'in hazır İngilizce hata mesajlarını Türkçeleştiriyoruz
+    var mesajlar = options.ModelBindingMessageProvider;
+    mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} alanına geçerli bir sayı girin.");
+    mesajlar.SetValueMustNotBeNullAccessor(deger => "Bu alan zorunludur.");
+    mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' değeri {alan} için geçersiz.");
+});
 
 var app = builder.Build();
 
@@ -48,6 +55,14 @@ else
 }
 
 app.UseHttpsRedirection();
+// Uygulama Türkçe kültürüyle çalışsın (ondalık ayırıcı virgül, tarih gün.ay.yıl)
+var turkce = new System.Globalization.CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(turkce),
+    SupportedCultures = new[] { turkce },
+    SupportedUICultures = new[] { turkce }
+});
 // Identity'nin hazır kayıt sayfasına gelen herkesi kendi kayıt sayfamıza yönlendir
 app.Use(async (context, next) =>
 {
