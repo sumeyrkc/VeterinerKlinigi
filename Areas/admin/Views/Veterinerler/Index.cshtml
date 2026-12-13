@@ -1,0 +1,40 @@
+﻿@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+    var emailler = (Dictionary<string, string>)ViewBag.Emailler;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Veterinerler</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Veteriner</a>
+</div>
+
+<table class="table table-striped table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Ad Soyad</th>
+            <th>Uzmanlık</th>
+            <th>Giriş E-postası</th>
+            <th>Hizmetler</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var v in Model)
+        {
+            <tr>
+                <td>@v.AdSoyad</td>
+                <td>@v.Uzmanlik</td>
+                <td>@(v.KullaniciId != null && emailler.ContainsKey(v.KullaniciId) ? emailler[v.KullaniciId] : "-")</td>
+                <td>@string.Join(", ", v.Hizmetler.Select(h => h.Ad))</td>
+                <td class="text-end text-nowrap">
+                    <a asp-controller="Musaitlikler" asp-action="Index" asp-route-veterinerId="@v.Id" class="btn btn-sm btn-info">Müsaitlik</a>
+                    <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-danger">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-controller="Panel" asp-action="Index">← Panele dön</a>

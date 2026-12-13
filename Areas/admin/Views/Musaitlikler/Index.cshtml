@@ -1,0 +1,85 @@
+﻿@model Veteriner
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+}
+
+<h2>Müsaitlik Saatleri: @Model.AdSoyad</h2>
+<p class="text-muted">Hayvan sahipleri bu veterinerden yalnızca bu saat aralıklarında randevu alabilir.</p>
+
+<div class="row g-4">
+    <!-- Sol: mevcut müsaitlikler -->
+    <div class="col-md-7">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Gün</th>
+                    <th>Başlangıç</th>
+                    <th>Bitiş</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Musaitlikler
+                                       .OrderBy(m => ((int)m.Gun + 6) % 7)
+                                       .ThenBy(m => m.BaslangicSaati))
+                {
+                    <tr>
+                        <td>@TurkceGunler.Ad(m.Gun)</td>
+                        <td>@m.BaslangicSaati.ToString("hh\\:mm")</td>
+                        <td>@m.BitisSaati.ToString("hh\\:mm")</td>
+                        <td class="text-end">
+                            <form asp-action="Sil" asp-route-id="@m.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Bu müsaitlik silinsin mi?')">
+                                    Sil
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Musaitlikler.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-muted">Henüz müsaitlik tanımlanmamış.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Sağ: yeni ekleme formu -->
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Yeni Müsaitlik Ekle</h5>
+                <form asp-action="Ekle" method="post">
+                    <input type="hidden" name="VeterinerId" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Gün</label>
+                        <select name="Gun" class="form-select">
+                            @foreach (var g in TurkceGunler.Sirali)
+                            {
+                                <option value="@((int)g)">@TurkceGunler.Ad(g)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Başlangıç Saati</label>
+                        <input type="time" name="BaslangicSaati" value="09:00" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Bitiş Saati</label>
+                        <input type="time" name="BitisSaati" value="17:00" class="form-control" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-controller="Veterinerler" asp-action="Index" class="d-inline-block mt-3">← Veterinerlere dön</a>
