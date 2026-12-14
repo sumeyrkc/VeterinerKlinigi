@@ -32,6 +32,12 @@
                                 <a class="nav-link text-dark fw-bold" asp-area="Admin" asp-controller="Panel" asp-action="Index">Admin Paneli</a>
                             </li>
                         }
+                        @if (User.IsInRole("Uye"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">Evcil Hayvanlarım</a>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
