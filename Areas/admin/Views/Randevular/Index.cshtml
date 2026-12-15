@@ -1,0 +1,72 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Randevular";
+    var secili = ViewBag.SeciliDurum as RandevuDurumu?;
+}
+
+<h2 class="mb-3">Randevular</h2>
+
+<!-- Durum filtresi -->
+<div class="btn-group mb-3 flex-wrap">
+    <a asp-action="Index" class="btn btn-outline-dark @(secili == null ? "active" : "")">Tümü</a>
+    @foreach (RandevuDurumu d in Enum.GetValues<RandevuDurumu>())
+    {
+        <a asp-action="Index" asp-route-durum="@d" class="btn btn-outline-dark @(secili == d ? "active" : "")">@d.GorunenAd()</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Bu filtrede randevu yok.</div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Tarih / Saat</th>
+                <th>Hayvan</th>
+                <th>Hizmet</th>
+                <th>Veteriner</th>
+                <th>Ücret</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") <small class="text-muted">(@r.SureDakika dk)</small></td>
+                    <td>@r.EvcilHayvan?.Ad</td>
+                    <td>@r.Hizmet?.Ad</td>
+                    <td>@r.Veteriner?.AdSoyad</td>
+                    <td>@r.Ucret.ToString("N2") ₺</td>
+                    <td><partial name="_DurumRozeti" model="r.Durum" /></td>
+                    <td class="text-end text-nowrap">
+                        @if (r.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <form asp-action="DurumDegistir" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <input type="hidden" name="durum" value="@secili" />
+                                <button type="submit" name="yeniDurum" value="@RandevuDurumu.Onaylandi" class="btn btn-sm btn-success">Onayla</button>
+                                <button type="submit" name="yeniDurum" value="@RandevuDurumu.Reddedildi" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        }
+                        else if (r.Durum == RandevuDurumu.Onaylandi)
+                        {
+                            <form asp-action="DurumDegistir" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <input type="hidden" name="durum" value="@secili" />
+                                <button type="submit" name="yeniDurum" value="@RandevuDurumu.IptalEdildi" class="btn btn-sm btn-outline-secondary">İptal Et</button>
+                            </form>
+                        }
+                        <a asp-action="Delete" asp-route-id="@r.Id" class="btn btn-sm btn-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-controller="Panel" asp-action="Index">← Panele dön</a>

@@ -1,0 +1,53 @@
+@model List<Randevu>
+@{
+    ViewData["Title"] = "Veteriner Paneli";
+}
+
+<h2>Veteriner Paneli</h2>
+<p class="text-muted">Hoş geldiniz, <strong>@ViewBag.VeterinerAdi</strong>. Aşağıda yalnızca size ait randevular listelenir.</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz randevunuz yok.</div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Tarih / Saat</th>
+                <th>Hayvan</th>
+                <th>Hizmet</th>
+                <th>Durum</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") <small class="text-muted">(@r.SureDakika dk)</small></td>
+                    <td>@r.EvcilHayvan?.Ad <small class="text-muted">(@r.EvcilHayvan?.Tur)</small></td>
+                    <td>@r.Hizmet?.Ad</td>
+                    <td><partial name="_DurumRozeti" model="r.Durum" /></td>
+                    <td class="text-end text-nowrap">
+                        @if (r.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <form asp-action="DurumDegistir" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <button type="submit" name="yeniDurum" value="@RandevuDurumu.Onaylandi" class="btn btn-sm btn-success">Onayla</button>
+                                <button type="submit" name="yeniDurum" value="@RandevuDurumu.Reddedildi" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        }
+                        else if (r.Durum == RandevuDurumu.Onaylandi || r.Durum == RandevuDurumu.Tamamlandi)
+                        {
+                            <a asp-action="MuayeneNotu" asp-route-id="@r.Id" class="btn btn-sm btn-primary">
+                                @(r.Durum == RandevuDurumu.Tamamlandi ? "Notu Düzenle" : "Muayene Notu Gir")
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

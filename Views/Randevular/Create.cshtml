@@ -1,0 +1,132 @@
+@model RandevuAlViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<h2 class="mb-3">Randevu Al</h2>
+
+@if (!Model.Hayvanlar.Any())
+{
+    <div class="alert alert-warning">
+        Randevu alabilmek için önce bir evcil hayvan eklemelisiniz.
+        <a asp-controller="EvcilHayvanlar" asp-action="Create">Hayvan ekle</a>
+    </div>
+}
+else
+{
+    <!-- 1. ADIM: seçim formu (GET) -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">1. Hayvan, hizmet ve tarih seçin</h5>
+            <form asp-action="Create" method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">Evcil Hayvan</label>
+                    <select name="evcilHayvanId" class="form-select" required>
+                        @foreach (var h in Model.Hayvanlar)
+                        {
+                            <option value="@h.Value" selected="@(h.Value == Model.EvcilHayvanId?.ToString())">@h.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Hizmet</label>
+                    <select name="hizmetId" class="form-select" required>
+                        @foreach (var h in Model.Hizmetler)
+                        {
+                            <option value="@h.Value" selected="@(h.Value == Model.HizmetId?.ToString())">@h.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Tarih</label>
+                    <input type="date" name="tarih" class="form-control" required
+                           value="@Model.Tarih?.ToString("yyyy-MM-dd")"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">Uygun Saatleri Göster</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Arandi && Model.SeciliHizmet != null)
+    {
+        var tarih = Model.Tarih!.Value;
+
+        <!-- 2. ADIM: boş saatler -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">2. Boş saatlerden birini seçin</h5>
+                <p class="text-muted">
+                    <strong>@Model.SeciliHizmet.Ad</strong> · @Model.SeciliHizmet.SureDakika dk ·
+                    @Model.SeciliHizmet.Ucret.ToString("N2") ₺ ·
+                    @tarih.ToString("dd.MM.yyyy") @TurkceGunler.Ad(tarih.DayOfWeek)
+                </p>
+
+                @if (!Model.UygunSaatler.Any())
+                {
+                    <div class="alert alert-info mb-0">Bu tarihte bu hizmet için boş saat yok. Başka bir gün deneyin.</div>
+                }
+                else
+                {
+                    @foreach (var grup in Model.UygunSaatler.GroupBy(s => s.VeterinerAdi))
+                    {
+                        <h6 class="mt-3">@grup.Key</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var s in grup)
+                            {
+                                <form asp-action="Create" method="post" class="d-inline">
+                                    <input type="hidden" name="evcilHayvanId" value="@Model.EvcilHayvanId" />
+                                    <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
+                                    <input type="hidden" name="veterinerId" value="@s.VeterinerId" />
+                                    <input type="hidden" name="tarih" value="@s.Baslangic.ToString("yyyy-MM-dd")" />
+                                    <input type="hidden" name="saat" value="@s.Baslangic.ToString("HH:mm")" />
+                                    <button type="submit" class="btn btn-outline-success btn-sm">@s.Baslangic.ToString("HH:mm")</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- Alternatif: saati elle gir (uygun değilse sistem nedenini söyler) -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">veya saati kendiniz girin</h5>
+                <p class="text-muted small">Seçtiğiniz saat uygun değilse sistem sizi nedeniyle birlikte uyarır.</p>
+
+                @if (!Model.Veterinerler.Any())
+                {
+                    <div class="alert alert-info mb-0">Bu hizmeti veren veteriner bulunmuyor.</div>
+                }
+                else
+                {
+                    <form asp-action="Create" method="post" class="row g-3 align-items-end">
+                        <input type="hidden" name="evcilHayvanId" value="@Model.EvcilHayvanId" />
+                        <input type="hidden" name="hizmetId" value="@Model.HizmetId" />
+                        <input type="hidden" name="tarih" value="@tarih.ToString("yyyy-MM-dd")" />
+
+                        <div class="col-md-5">
+                            <label class="form-label">Veteriner</label>
+                            <select name="veterinerId" class="form-select" required>
+                                @foreach (var v in Model.Veterinerler)
+                                {
+                                    <option value="@v.Id">@v.AdSoyad (@v.Uzmanlik)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Saat</label>
+                            <input type="time" name="saat" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary w-100">Randevu Al</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+}

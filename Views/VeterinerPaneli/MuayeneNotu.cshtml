@@ -1,0 +1,51 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Muayene Notu";
+    var hayvan = Model.EvcilHayvan!;
+}
+
+<h2>Muayene Notu</h2>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">@hayvan.Ad <small class="text-muted">(@hayvan.Tur@(string.IsNullOrEmpty(hayvan.Irk) ? "" : ", " + hayvan.Irk))</small></h5>
+                <p class="mb-1">Doğum: @hayvan.DogumTarihi.ToString("dd.MM.yyyy") · Kilo: @hayvan.Kilo kg</p>
+                <p class="mb-1">Hizmet: @Model.Hizmet?.Ad</p>
+                <p class="mb-3">Randevu: @Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</p>
+
+                <h6>Aşı Geçmişi</h6>
+                @if (!hayvan.AsiKayitlari.Any())
+                {
+                    <p class="text-muted small mb-0">Aşı kaydı yok.</p>
+                }
+                else
+                {
+                    <ul class="small mb-0">
+                        @foreach (var a in hayvan.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+                        {
+                            <li>@a.AsiAdi: @a.YapildigiTarih.ToString("dd.MM.yyyy")
+                                @if (a.SonrakiDozTarihi != null) { <span class="text-muted">(sonraki: @a.SonrakiDozTarihi?.ToString("dd.MM.yyyy"))</span> }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <form asp-action="MuayeneNotu" asp-route-id="@Model.Id" method="post">
+            <div class="mb-3">
+                <label for="muayeneNotu" class="form-label">Muayene Notu</label>
+                <textarea id="muayeneNotu" name="muayeneNotu" class="form-control" rows="8"
+                          required maxlength="2000"
+                          placeholder="Bulgular, teşhis, tedavi ve öneriler...">@Model.MuayeneNotu</textarea>
+                <div class="form-text">Not kaydedildiğinde randevu "Tamamlandı" durumuna geçer.</div>
+            </div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
