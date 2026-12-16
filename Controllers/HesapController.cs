@@ -1,6 +1,9 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using System.Security.Cryptography;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinigi.Data;
+using VeterinerKlinigi.Mcp;
 using VeterinerKlinigi.Models;
 
 namespace VeterinerKlinigi.Controllers;
@@ -61,5 +64,39 @@ public class HesapController : Controller
         await _signInManager.SignInAsync(kullanici, isPersistent: false);
 
         return RedirectToAction("Index", "Home");
+    }
+
+    // GET: /Hesap/McpAnahtari → yapay zekâ asistanı bağlantı bilgileri
+    [Authorize(Roles = Roller.Uye)]
+    public async Task<IActionResult> McpAnahtari()
+    {
+        var kullanici = await _userManager.GetUserAsync(User);
+        var mevcut = await _userManager.GetAuthenticationTokenAsync(
+            kullanici!, McpAnahtarDogrulayici.SaglayiciAdi, McpAnahtarDogrulayici.TokenAdi);
+
+        ViewBag.AnahtarVar = mevcut != null;
+        ViewBag.YeniAnahtar = TempData["YeniAnahtar"] as string;
+        ViewBag.McpAdresi = $"{Request.Scheme}://{Request.Host}/mcp";
+        return View();
+    }
+
+    // POST: yeni anahtar üret (eskisi geçersiz olur)
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Uye)]
+    public async Task<IActionResult> McpAnahtariOlustur()
+    {
+        var kullanici = await _userManager.GetUserAsync(User);
+
+        // Rastgele, tahmin edilemez anahtar
+        var anahtar = "vk_" + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
+
+        // Veritabanına anahtarın kendisi değil ÖZETİ yazılır
+        await _userManager.SetAuthenticationTokenAsync(kullanici!,
+            McpAnahtarDogrulayici.SaglayiciAdi, McpAnahtarDogrulayici.TokenAdi,
+            McpAnahtarDogrulayici.Ozetle(anahtar));
+
+        TempData["YeniAnahtar"] = anahtar;   // sadece bir kez gösterilir
+        return RedirectToAction(nameof(McpAnahtari));
     }
 }

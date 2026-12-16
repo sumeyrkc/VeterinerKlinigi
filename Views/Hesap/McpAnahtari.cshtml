@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Yapay Zekâ Asistanı Bağlantısı";
+    var yeniAnahtar = ViewBag.YeniAnahtar as string;
+}
+
+<h2>Yapay Zekâ Asistanı Bağlantısı (MCP)</h2>
+<p class="text-muted">
+    Bir yapay zekâ asistanını (Claude Desktop, VS Code, MCP Inspector vb.) bu uygulamaya bağlayarak
+    "Pamuk'un bir sonraki aşısı ne zaman?" gibi sorulara doğrudan buradan cevap alabilirsiniz.
+    Asistan yalnızca <strong>sizin</strong> verilerinize erişebilir.
+</p>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Bağlantı Bilgileri</h5>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">MCP Adresi</dt>
+            <dd class="col-sm-9"><code>@ViewBag.McpAdresi</code></dd>
+            <dt class="col-sm-3">Aktarım</dt>
+            <dd class="col-sm-9">Streamable HTTP</dd>
+            <dt class="col-sm-3">Kimlik Doğrulama</dt>
+            <dd class="col-sm-9"><code>Authorization: Bearer &lt;anahtarınız&gt;</code></dd>
+        </dl>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(yeniAnahtar))
+{
+    <div class="alert alert-success">
+        <strong>Yeni anahtarınız:</strong>
+        <div class="input-group mt-2">
+            <input id="anahtar" class="form-control font-monospace" value="@yeniAnahtar" readonly />
+            <button class="btn btn-outline-secondary" type="button"
+                    onclick="navigator.clipboard.writeText(document.getElementById('anahtar').value)">Kopyala</button>
+        </div>
+        <div class="small mt-2">⚠️ Bu anahtar yalnızca bir kez gösterilir. Güvenli bir yere kaydedin.</div>
+    </div>
+}
+else if (ViewBag.AnahtarVar == true)
+{
+    <div class="alert alert-info">Aktif bir anahtarınız var. Kaybettiyseniz yeni bir anahtar oluşturun (eskisi geçersiz olur).</div>
+}
+else
+{
+    <div class="alert alert-secondary">Henüz bir anahtarınız yok.</div>
+}
+
+<form asp-action="McpAnahtariOlustur" method="post">
+    <button type="submit" class="btn btn-primary"
+            onclick="return @(ViewBag.AnahtarVar == true ? "confirm('Eski anahtar geçersiz olacak. Devam edilsin mi?')" : "true")">
+        Yeni Anahtar Oluştur
+    </button>
+</form>
+
+<h5 class="mt-4">Sunulan Araçlar</h5>
+<ul>
+    <li><code>hizmetler</code>: klinik hizmetlerini listeler</li>
+    <li><code>uygun_saatler(hizmetId, tarih)</code>: o gün boş olan hekim ve saatler</li>
+    <li><code>asi_takvimi(hayvanAdi)</code>: geçmiş ve yaklaşan aşılar</li>
+    <li><code>randevularim</code>: randevularınız</li>
+    <li><code>randevu_olustur(hayvanAdi, hizmetId, veterinerId, tarihSaat)</code>: "Bekliyor" durumunda randevu oluşturur</li>
+</ul>

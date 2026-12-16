@@ -361,3 +361,6 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Kişisel MCP/API anahtarı içeren test dosyası
+api-testleri.http

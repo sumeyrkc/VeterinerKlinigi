@@ -1,7 +1,9 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Services;
+using VeterinerKlinigi.Mcp;
+using Microsoft.AspNetCore.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +16,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // İş kuralları servisi (MVC, REST API ve MCP aynı servisi kullanır)
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
+builder.Services.AddScoped<IAsiServisi, AsiServisi>();
 
 // Üyelik sistemi (Identity) + roller
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
@@ -31,6 +34,27 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddRoles<IdentityRole>()                              // rol desteğini aç
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
+// API ve MCP isteklerinde giriş sayfasına yönlendirmek yerine 401/403 döndür
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+});
+
 builder.Services.AddControllersWithViews(options =>
 {
     // .NET'in hazır İngilizce hata mesajlarını Türkçeleştiriyoruz
@@ -39,6 +63,25 @@ builder.Services.AddControllersWithViews(options =>
     mesajlar.SetValueMustNotBeNullAccessor(deger => "Bu alan zorunludur.");
     mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' değeri {alan} için geçersiz.");
 });
+
+// ---- MCP sunucusu ----
+builder.Services.AddHttpContextAccessor();
+
+// MCP anahtarı ile kimlik doğrulama (Authorization: Bearer <anahtar>)
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpAnahtarDogrulayici>(McpAnahtarDogrulayici.SemaAdi, null);
+
+// MCP ucuna sadece geçerli anahtarı olan ÜYELER erişebilir
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("McpErisimi", policy => policy
+        .AddAuthenticationSchemes(McpAnahtarDogrulayici.SemaAdi)
+        .RequireRole(Roller.Uye));
+});
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();   // [McpServerToolType] sınıflarını otomatik bulur
 
 var app = builder.Build();
 
@@ -97,5 +140,8 @@ app.MapControllerRoute(
 
 app.MapRazorPages()
    .WithStaticAssets();
+
+// MCP ucu: /mcp (yetkilendirme ile korunuyor)
+app.MapMcp("/mcp").RequireAuthorization("McpErisimi");
 
 app.Run();
