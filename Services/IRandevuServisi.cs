@@ -2,7 +2,7 @@ using VeterinerKlinigi.Models;
 
 namespace VeterinerKlinigi.Services;
 
-// boş saat bilgisi
+
 public record UygunSaat(int VeterinerId, string VeterinerAdi, DateTime Baslangic, DateTime Bitis);
 
 // servis sonucu: başarılı mı, değilse hata mesajı
@@ -16,8 +16,7 @@ public class RandevuSonucu
     public static RandevuSonucu Hatali(string mesaj) => new() { Basarili = false, Hata = mesaj };
 }
 
-// randevu kuralları burada
-// (MVC, API ve MCP hepsi bunu kullanıyor)
+// randevu kuralları 
 public interface IRandevuServisi
 {
     Task<List<UygunSaat>> UygunSaatleriGetirAsync(int hizmetId, DateTime tarih, int? veterinerId = null);

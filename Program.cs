@@ -7,23 +7,23 @@ using Microsoft.AspNetCore.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// veritabanı
+// db
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-// randevu servisi (MVC, API ve MCP hepsi bunu kullanıyor)
+// servisler (MVC, API, MCP ortak)
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 builder.Services.AddScoped<IAsiServisi, AsiServisi>();
 
-// Identity ve roller
+// identity + roller
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 {
-    options.SignIn.RequireConfirmedAccount = false;   // mail onayı istemesin
+    options.SignIn.RequireConfirmedAccount = false;
 
-    // admin şifresi "sau" olduğu için şifre kurallarını gevşettim
+    // admin sifresi "sau" oldugu icin kurallari gevsettim
     options.Password.RequiredLength = 3;
     options.Password.RequireDigit = false;
     options.Password.RequireLowercase = false;
@@ -31,10 +31,10 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequiredUniqueChars = 1;
 })
-.AddRoles<IdentityRole>()   // roller
+.AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
-// api ve mcp isteklerinde login sayfasına atmasın, 401/403 dönsün
+// api ve mcp'de login'e atma, direkt 401/403 don
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Events.OnRedirectToLogin = context =>
@@ -57,7 +57,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddControllersWithViews(options =>
 {
-    // hata mesajları Türkçe olsun
+    // binding hatalari tr olsun
     var mesajlar = options.ModelBindingMessageProvider;
     mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} alanına geçerli bir sayı girin.");
     mesajlar.SetValueMustNotBeNullAccessor(deger => "Bu alan zorunludur.");
@@ -67,11 +67,11 @@ builder.Services.AddControllersWithViews(options =>
 // MCP
 builder.Services.AddHttpContextAccessor();
 
-// MCP anahtarı ile giriş (Bearer)
+// MCP bearer auth
 builder.Services.AddAuthentication()
     .AddScheme<AuthenticationSchemeOptions, McpAnahtarDogrulayici>(McpAnahtarDogrulayici.SemaAdi, null);
 
-// /mcp'ye sadece anahtarı olan üyeler girebilsin
+// /mcp icin sadece key sahibi uyeler
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("McpErisimi", policy => policy
@@ -81,11 +81,11 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddMcpServer()
     .WithHttpTransport()
-    .WithToolsFromAssembly();   // araç sınıflarını kendisi buluyor
+    .WithToolsFromAssembly();
 
-var app = builder.Build();
+var app = builder.Build(); 
 
-// uygulama açılınca roller ve admin oluşturuluyor
+// seed (roller + admin)
 using (var scope = app.Services.CreateScope())
 {
     await SeedData.InitializeAsync(scope.ServiceProvider);
@@ -102,7 +102,9 @@ else
 }
 
 app.UseHttpsRedirection();
-// Türkçe kültür (virgüllü sayılar için)
+
+// TR culture (virgullu sayilar icin)
+
 var turkce = new System.Globalization.CultureInfo("tr-TR");
 app.UseRequestLocalization(new RequestLocalizationOptions
 {
@@ -110,7 +112,7 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedCultures = new[] { turkce },
     SupportedUICultures = new[] { turkce }
 });
-// Identity'nin kayıt sayfası rol vermediği için kendi sayfama yönlendiriyorum
+// identity register'i rol vermedigi icin kendi sayfama yonlendiriyorum
 app.Use(async (context, next) =>
 {
     if (context.Request.Path.StartsWithSegments("/Identity/Account/Register"))
@@ -122,12 +124,12 @@ app.Use(async (context, next) =>
 });
 app.UseRouting();
 
-app.UseAuthentication();   // giriş kontrolü
-app.UseAuthorization();   // yetki kontrolü
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapStaticAssets();
 
-// admin area rotası
+// admin area
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}")

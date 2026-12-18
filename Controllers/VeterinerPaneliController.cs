@@ -51,7 +51,7 @@ public class VeterinerPaneliController : Controller
         return View(randevular);
     }
 
-    // onayla / reddet, randevu bu veterinerin mi servis bakıyor
+    // onayla / reddet, randevu bu veterinerin mi diye servis bakıyor
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DurumDegistir(int id, RandevuDurumu yeniDurum)

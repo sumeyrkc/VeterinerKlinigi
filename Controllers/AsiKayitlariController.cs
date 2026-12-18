@@ -104,7 +104,6 @@ public class AsiKayitlariController : Controller
             return View(form);
         }
 
-        // sadece bu alanları güncelliyorum
         asi.AsiAdi = form.AsiAdi;
         asi.YapildigiTarih = form.YapildigiTarih;
         asi.SonrakiDozTarihi = form.SonrakiDozTarihi;

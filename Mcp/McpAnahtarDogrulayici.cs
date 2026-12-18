@@ -9,9 +9,10 @@ using VeterinerKlinigi.Data;
 
 namespace VeterinerKlinigi.Mcp;
 
-// MCP ve API için anahtarla giriş
-// istekte Authorization: Bearer <anahtar> başlığı olmalı
-// veritabanında anahtarın SHA-256 hash'i duruyor (AspNetUserTokens)
+// MCP ve API icin key ile giris
+// istekte Authorization: Bearer <key> gelmeli
+// db'de key'in SHA-256 hash'i tutuluyor (AspNetUserTokens)
+
 public class McpAnahtarDogrulayici : AuthenticationHandler<AuthenticationSchemeOptions>
 {
     public const string SemaAdi = "McpAnahtari";

@@ -110,7 +110,8 @@ public static class KlinikAraclari
         return Json(randevular.Select(r => r.ToDto()).ToList());
     }
 
-    // randevu_olustur (veri yazan araç)
+    // randevu_olustur - write islemi
+
     [McpServerTool(Name = "randevu_olustur")]
     [Description("Kullanıcının evcil hayvanı için 'Bekliyor' durumunda randevu oluşturur. Saat uygun değilse veya çakışma varsa nedenini açıklar.")]
     public static async Task<string> RandevuOlustur(
