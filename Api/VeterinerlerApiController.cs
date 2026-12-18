@@ -19,9 +19,9 @@ public class VeterinerlerApiController : ControllerBase
         _randevuServisi = randevuServisi;
     }
 
-    // GET api/veterinerler                    → tüm veteriner hekimler
-    // GET api/veterinerler?hizmetId=1          → bu hizmeti verenler
-    // GET api/veterinerler?uzmanlik=cerrahi    → uzmanlığa göre
+    // GET api/veterinerler
+    // GET api/veterinerler?hizmetId=1
+    // GET api/veterinerler?uzmanlik=cerrahi
     [HttpGet]
     public async Task<ActionResult<List<VeterinerDto>>> Listele([FromQuery] int? hizmetId, [FromQuery] string? uzmanlik)
     {
@@ -52,18 +52,18 @@ public class VeterinerlerApiController : ControllerBase
             .FirstOrDefaultAsync();
 
         if (dto == null)
-            return NotFound(new HataDto("Veteriner bulunamadı."));   // 404
+            return NotFound(new HataDto("Veteriner bulunamadı."));
 
         return Ok(dto);
     }
 
     // GET api/veterinerler/uygun?hizmetId=1&tarih=2026-12-18
-    // Belirli bir tarihte, seçilen hizmet için uygun hekimler ve boş saatleri
+    // o tarihte bu hizmet için uygun hekimler
     [HttpGet("uygun")]
     public async Task<ActionResult<List<UygunSaatDto>>> UygunHekimler([FromQuery] int? hizmetId, [FromQuery] DateTime? tarih)
     {
         if (hizmetId == null || tarih == null)
-            return BadRequest(new HataDto("hizmetId ve tarih parametreleri zorunludur."));   // 400
+            return BadRequest(new HataDto("hizmetId ve tarih parametreleri zorunludur."));
 
         if (tarih.Value.Date < DateTime.Today)
             return BadRequest(new HataDto("Geçmiş bir tarih için arama yapılamaz."));
@@ -71,7 +71,7 @@ public class VeterinerlerApiController : ControllerBase
         if (!await _context.Hizmetler.AnyAsync(h => h.Id == hizmetId))
             return NotFound(new HataDto("Hizmet bulunamadı."));
 
-        // İş kuralı servisten (MVC sayfasıyla aynı hesap)
+        // hesaplamayı servis yapıyor, sitedeki ile aynı
         var saatler = await _randevuServisi.UygunSaatleriGetirAsync(hizmetId.Value, tarih.Value);
 
         return Ok(saatler.Select(s => new UygunSaatDto(s.VeterinerId, s.VeterinerAdi, s.Baslangic, s.Bitis)).ToList());

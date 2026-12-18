@@ -6,8 +6,8 @@ using VeterinerKlinigi.Models;
 
 namespace VeterinerKlinigi.Areas.Admin.Controllers;
 
-[Area("Admin")]                       // Bu controller Admin bölümüne ait
-[Authorize(Roles = Roller.Admin)]     // Sadece Admin rolü girebilir
+[Area("Admin")]
+[Authorize(Roles = Roller.Admin)]   // sadece admin
 public class PanelController : Controller
 {
     private readonly ApplicationDbContext _context;

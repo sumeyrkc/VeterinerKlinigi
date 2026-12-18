@@ -29,7 +29,7 @@ public class RandevularApiController : ControllerBase
 
     private string KullaniciId => _userManager.GetUserId(User)!;
 
-    // GET api/randevular?durum=Bekliyor  → kendi randevularım (isteğe bağlı durum filtresi)
+    // GET api/randevular?durum=Bekliyor
     [HttpGet]
     public async Task<ActionResult<List<RandevuDto>>> Listele([FromQuery] RandevuDurumu? durum)
     {
@@ -60,22 +60,22 @@ public class RandevularApiController : ControllerBase
         return Ok(randevu.ToDto());
     }
 
-    // POST api/randevular   → 201 Created veya 400 (nedeni ile)
+    // POST api/randevular, başarılıysa 201 değilse 400
     [HttpPost]
     public async Task<ActionResult<RandevuDto>> Olustur([FromBody] RandevuOlusturDto dto)
     {
-        // [ApiController] eksik alanlarda otomatik 400 döner
+        // eksik alan varsa ApiController zaten 400 dönüyor
         var sonuc = await _randevuServisi.RandevuOlusturAsync(
             KullaniciId, dto.EvcilHayvanId!.Value, dto.HizmetId!.Value,
             dto.VeterinerId!.Value, dto.Baslangic!.Value);
 
         if (!sonuc.Basarili)
-            return BadRequest(new HataDto(sonuc.Hata!));   // 400
+            return BadRequest(new HataDto(sonuc.Hata!));
 
         var randevu = await _context.Randevular
             .Include(r => r.EvcilHayvan).Include(r => r.Hizmet).Include(r => r.Veteriner)
             .FirstAsync(r => r.Id == sonuc.Randevu!.Id);
 
-        return CreatedAtAction(nameof(Getir), new { id = randevu.Id }, randevu.ToDto());   // 201
+        return CreatedAtAction(nameof(Getir), new { id = randevu.Id }, randevu.ToDto());
     }
 }

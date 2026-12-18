@@ -16,7 +16,7 @@ public class EvcilHayvan
     [Required(ErrorMessage = "Tür zorunludur.")]
     [StringLength(50)]
     [Display(Name = "Tür")]
-    public string Tur { get; set; } = string.Empty;   // Kedi, Köpek, Kuş...
+    public string Tur { get; set; } = string.Empty;   // kedi, köpek, kuş...
 
     [StringLength(50)]
     [Display(Name = "Irk")]
@@ -37,7 +37,7 @@ public class EvcilHayvan
     [Display(Name = "Fotoğraf")]
     public string? FotografYolu { get; set; }
 
-    // Sahibin kullanıcı Id'si. Formdan gelmez, giriş yapan kullanıcıdan atanır.
+    // sahibin id'si, formdan değil controller'da atanıyor
     [ValidateNever]
     public string SahipId { get; set; } = string.Empty;
 

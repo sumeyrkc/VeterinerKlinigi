@@ -6,10 +6,10 @@ namespace VeterinerKlinigi.Services;
 
 public class RandevuServisi : IRandevuServisi
 {
-    // Uygun saatler kaç dakikada bir listelensin (09:00, 09:15, 09:30...)
+    // saatler 15 dakikada bir listeleniyor
     private const int SlotAraligiDakika = 15;
 
-    // Çakışma hesabına dahil edilen durumlar (reddedilen/iptal edilen yer kaplamaz)
+    // sadece bunlar çakışma sayılıyor, reddedilen ve iptal edilenler saati boşaltıyor
     private static readonly RandevuDurumu[] AktifDurumlar =
         { RandevuDurumu.Bekliyor, RandevuDurumu.Onaylandi };
 
@@ -20,13 +20,11 @@ public class RandevuServisi : IRandevuServisi
         _context = context;
     }
 
-    // İki zaman aralığı çakışıyor mu? (A başlangıcı < B bitişi VE B başlangıcı < A bitişi)
+    // biri bitmeden diğeri başlıyorsa çakışma var
     private static bool Cakisiyor(DateTime bas1, DateTime bit1, DateTime bas2, DateTime bit2)
         => bas1 < bit2 && bas2 < bit1;
 
-    // ------------------------------------------------------------------
-    // Seçilen gün ve hizmet için boş saatleri hesaplar
-    // ------------------------------------------------------------------
+    // seçilen gün ve hizmete göre boş saatler
     public async Task<List<UygunSaat>> UygunSaatleriGetirAsync(int hizmetId, DateTime tarih, int? veterinerId = null)
     {
         var hizmet = await _context.Hizmetler.FindAsync(hizmetId);
@@ -38,7 +36,7 @@ public class RandevuServisi : IRandevuServisi
         var haftaninGunu = gun.DayOfWeek;
         var sure = TimeSpan.FromMinutes(hizmet.SureDakika);
 
-        // LINQ: bu hizmeti verebilen (ve istenirse belirli) veterinerler + o günkü müsaitlikleri
+        // bu hizmeti veren veterinerler ve o günkü müsaitlikleri
         var veterinerler = await _context.Veterinerler
             .Where(v => v.Hizmetler.Any(h => h.Id == hizmetId))
             .Where(v => veterinerId == null || v.Id == veterinerId)
@@ -47,7 +45,7 @@ public class RandevuServisi : IRandevuServisi
 
         var veterinerIdleri = veterinerler.Select(v => v.Id).ToList();
 
-        // O günkü aktif randevular
+        // o günün randevuları
         var randevular = await _context.Randevular
             .Where(r => veterinerIdleri.Contains(r.VeterinerId)
                         && AktifDurumlar.Contains(r.Durum)
@@ -60,16 +58,16 @@ public class RandevuServisi : IRandevuServisi
         {
             foreach (var musaitlik in veteriner.Musaitlikler.OrderBy(m => m.BaslangicSaati))
             {
-                // Müsaitlik aralığını 15 dakikalık adımlarla tara
+                // müsaitliği 15 dk aralıklarla dolaş
                 for (var saat = musaitlik.BaslangicSaati;
                      saat + sure <= musaitlik.BitisSaati;
                      saat += TimeSpan.FromMinutes(SlotAraligiDakika))
                 {
                     var baslangic = gun + saat;
-                    var bitis = baslangic + sure;   // hizmet süresi dahil
+                    var bitis = baslangic + sure;   // bitiş = başlangıç + hizmet süresi
 
                     if (baslangic <= DateTime.Now)
-                        continue;   // geçmiş saatler listelenmez
+                        continue;   // geçmiş saatleri gösterme
 
                     bool dolu = randevular.Any(r =>
                         r.VeterinerId == veteriner.Id &&
@@ -84,19 +82,17 @@ public class RandevuServisi : IRandevuServisi
         return sonuc.OrderBy(s => s.Baslangic).ThenBy(s => s.VeterinerAdi).ToList();
     }
 
-    // ------------------------------------------------------------------
-    // Yeni randevu ("Bekliyor" durumunda). Uygun değilse NEDENİNİ döndürür.
-    // ------------------------------------------------------------------
+    // yeni randevu, uygun değilse nedenini döndürüyor
     public async Task<RandevuSonucu> RandevuOlusturAsync(string sahipId, int evcilHayvanId, int hizmetId,
                                                          int veterinerId, DateTime baslangic)
     {
-        // 1) Hayvan bu kullanıcıya mı ait?
+        // 1) hayvan bu kullanıcının mı
         var hayvan = await _context.EvcilHayvanlar
             .FirstOrDefaultAsync(e => e.Id == evcilHayvanId && e.SahipId == sahipId);
         if (hayvan == null)
             return RandevuSonucu.Hatali("Evcil hayvan bulunamadı.");
 
-        // 2) Hizmet ve veteriner var mı?
+        // 2) hizmet ve veteriner var mı
         var hizmet = await _context.Hizmetler.FindAsync(hizmetId);
         if (hizmet == null)
             return RandevuSonucu.Hatali("Hizmet bulunamadı.");
@@ -108,17 +104,17 @@ public class RandevuServisi : IRandevuServisi
         if (veteriner == null)
             return RandevuSonucu.Hatali("Veteriner bulunamadı.");
 
-        // 3) Veteriner bu hizmeti veriyor mu?
+        // 3) veteriner bu hizmeti veriyor mu
         if (!veteriner.Hizmetler.Any(h => h.Id == hizmetId))
             return RandevuSonucu.Hatali($"{veteriner.AdSoyad}, '{hizmet.Ad}' hizmetini vermiyor.");
 
-        // 4) Geçmiş zamana randevu olmaz
+        // 4) geçmişe randevu olmaz
         if (baslangic <= DateTime.Now)
             return RandevuSonucu.Hatali("Geçmiş bir zamana randevu alınamaz.");
 
-        var bitis = baslangic.AddMinutes(hizmet.SureDakika);   // hizmet süresi dahil
+        var bitis = baslangic.AddMinutes(hizmet.SureDakika);   // bitiş = başlangıç + hizmet süresi
 
-        // 5) Veterinerin müsaitlik saatleri içinde mi?
+        // 5) müsaitlik saatleri içinde mi
         bool musait = veteriner.Musaitlikler.Any(m =>
             m.Gun == baslangic.DayOfWeek &&
             m.BaslangicSaati <= baslangic.TimeOfDay &&
@@ -133,7 +129,7 @@ public class RandevuServisi : IRandevuServisi
         var gun = baslangic.Date;
         var gunSonu = gun.AddDays(1);
 
-        // 6) Veterinerin o saatte başka randevusu var mı? (süre dahil çakışma)
+        // 6) veterinerin o saatte başka randevusu olmasın (süre dahil)
         var veterinerinRandevulari = await _context.Randevular
             .Where(r => r.VeterinerId == veterinerId
                         && AktifDurumlar.Contains(r.Durum)
@@ -148,7 +144,7 @@ public class RandevuServisi : IRandevuServisi
                 $"Bu saat dolu: {veteriner.AdSoyad} için {cakisan.BaslangicZamani:HH:mm}-" +
                 $"{cakisan.BitisZamani:HH:mm} arasında başka bir randevu var.");
 
-        // 7) Aynı hayvanın aynı saatte başka randevusu var mı?
+        // 7) hayvanın aynı saatte başka randevusu olmasın
         var hayvaninRandevulari = await _context.Randevular
             .Where(r => r.EvcilHayvanId == evcilHayvanId
                         && AktifDurumlar.Contains(r.Durum)
@@ -158,14 +154,14 @@ public class RandevuServisi : IRandevuServisi
         if (hayvaninRandevulari.Any(r => Cakisiyor(baslangic, bitis, r.BaslangicZamani, r.BitisZamani)))
             return RandevuSonucu.Hatali($"{hayvan.Ad} için bu saatte başka bir randevu zaten var.");
 
-        // Hepsi tamam → randevuyu "Bekliyor" olarak oluştur
+        // sorun yoksa randevu Bekliyor olarak kaydediliyor
         var randevu = new Randevu
         {
             EvcilHayvanId = evcilHayvanId,
             VeterinerId = veterinerId,
             HizmetId = hizmetId,
             BaslangicZamani = baslangic,
-            SureDakika = hizmet.SureDakika,   // o anki süre ve ücret saklanır
+            SureDakika = hizmet.SureDakika,   // o anki süre ve fiyatı kaydediyorum
             Ucret = hizmet.Ucret,
             Durum = RandevuDurumu.Bekliyor,
             OlusturmaTarihi = DateTime.Now
@@ -177,9 +173,7 @@ public class RandevuServisi : IRandevuServisi
         return RandevuSonucu.Basari(randevu);
     }
 
-    // ------------------------------------------------------------------
-    // Onayla / Reddet / Tamamla (Admin veya randevunun veterineri)
-    // ------------------------------------------------------------------
+    // durum değiştirme (admin ya da randevunun veterineri)
     public async Task<RandevuSonucu> DurumDegistirAsync(int randevuId, RandevuDurumu yeniDurum,
                                                         string kullaniciId, bool adminMi)
     {
@@ -190,11 +184,11 @@ public class RandevuServisi : IRandevuServisi
         if (randevu == null)
             return RandevuSonucu.Hatali("Randevu bulunamadı.");
 
-        // Yetki: Admin her randevuyu, veteriner sadece kendi randevusunu yönetir
+        // admin hepsini, veteriner sadece kendi randevusunu değiştirebilir
         if (!adminMi && randevu.Veteriner?.KullaniciId != kullaniciId)
             return RandevuSonucu.Hatali("Bu randevu üzerinde yetkiniz yok.");
 
-        // İzin verilen durum geçişleri
+        // hangi durumdan hangisine geçilebilir
         bool gecerli = (randevu.Durum, yeniDurum) switch
         {
             (RandevuDurumu.Bekliyor, RandevuDurumu.Onaylandi) => true,
@@ -214,9 +208,7 @@ public class RandevuServisi : IRandevuServisi
         return RandevuSonucu.Basari(randevu);
     }
 
-    // ------------------------------------------------------------------
-    // Hayvan sahibi kendi randevusunu iptal eder
-    // ------------------------------------------------------------------
+    // kullanıcının kendi randevusunu iptal etmesi
     public async Task<RandevuSonucu> IptalEtAsync(int randevuId, string sahipId)
     {
         var randevu = await _context.Randevular
@@ -238,9 +230,7 @@ public class RandevuServisi : IRandevuServisi
         return RandevuSonucu.Basari(randevu);
     }
 
-    // ------------------------------------------------------------------
-    // Veteriner muayene notu girer → randevu "Tamamlandı" olur
-    // ------------------------------------------------------------------
+    // muayene notu girilince randevu tamamlanıyor
     public async Task<RandevuSonucu> MuayeneNotuKaydetAsync(int randevuId, string veterinerKullaniciId, string not)
     {
         var randevu = await _context.Randevular

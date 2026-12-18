@@ -1,6 +1,6 @@
 ﻿namespace VeterinerKlinigi.Models;
 
-// DayOfWeek değerlerini Türkçe gün adına çevirir
+// günleri Türkçe yazmak için
 public static class TurkceGunler
 {
     public static string Ad(DayOfWeek gun) => gun switch
@@ -14,7 +14,7 @@ public static class TurkceGunler
         _ => "Pazar"
     };
 
-    // Pazartesiden başlayan gün sırası (açılır listede kullanmak için)
+    // listede pazartesiden başlasın
     public static readonly DayOfWeek[] Sirali =
     {
         DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday,

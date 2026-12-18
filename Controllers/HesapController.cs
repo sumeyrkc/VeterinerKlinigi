@@ -13,7 +13,6 @@ public class HesapController : Controller
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
 
-    // Identity servisleri Dependency Injection ile otomatik gelir
     public HesapController(UserManager<IdentityUser> userManager,
                            SignInManager<IdentityUser> signInManager)
     {
@@ -21,7 +20,7 @@ public class HesapController : Controller
         _signInManager = signInManager;
     }
 
-    // GET: /Hesap/Kayit → boş formu gösterir
+    // kayıt sayfası
     [HttpGet]
     public IActionResult Kayit()
     {
@@ -31,12 +30,12 @@ public class HesapController : Controller
         return View();
     }
 
-    // POST: /Hesap/Kayit → form gönderilince çalışır
+    // kayıt formu gönderilince
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Kayit(KayitViewModel model)
     {
-        // Sunucu tarafı doğrulama
+        // sunucu tarafı kontrol
         if (!ModelState.IsValid)
             return View(model);
 
@@ -57,16 +56,16 @@ public class HesapController : Controller
             return View(model);
         }
 
-        // Kayıt olan herkes "Uye" rolünü alır
+        // kayıt olan herkes Uye rolünde
         await _userManager.AddToRoleAsync(kullanici, Roller.Uye);
 
-        // Kayıttan sonra otomatik giriş yap
+        // kayıttan sonra direkt giriş yapsın
         await _signInManager.SignInAsync(kullanici, isPersistent: false);
 
         return RedirectToAction("Index", "Home");
     }
 
-    // GET: /Hesap/McpAnahtari → yapay zekâ asistanı bağlantı bilgileri
+    // MCP anahtarı sayfası
     [Authorize(Roles = Roller.Uye)]
     public async Task<IActionResult> McpAnahtari()
     {
@@ -80,7 +79,7 @@ public class HesapController : Controller
         return View();
     }
 
-    // POST: yeni anahtar üret (eskisi geçersiz olur)
+    // yeni anahtar, eskisi geçersiz oluyor
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = Roller.Uye)]
@@ -88,15 +87,15 @@ public class HesapController : Controller
     {
         var kullanici = await _userManager.GetUserAsync(User);
 
-        // Rastgele, tahmin edilemez anahtar
+        // rastgele anahtar
         var anahtar = "vk_" + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
 
-        // Veritabanına anahtarın kendisi değil ÖZETİ yazılır
+        // veritabanına anahtarın hash'ini kaydediyorum
         await _userManager.SetAuthenticationTokenAsync(kullanici!,
             McpAnahtarDogrulayici.SaglayiciAdi, McpAnahtarDogrulayici.TokenAdi,
             McpAnahtarDogrulayici.Ozetle(anahtar));
 
-        TempData["YeniAnahtar"] = anahtar;   // sadece bir kez gösterilir
+        TempData["YeniAnahtar"] = anahtar;   // sadece bir kere gösteriliyor
         return RedirectToAction(nameof(McpAnahtari));
     }
 }

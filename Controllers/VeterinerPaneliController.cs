@@ -8,7 +8,7 @@ using VeterinerKlinigi.Services;
 
 namespace VeterinerKlinigi.Controllers;
 
-[Authorize(Roles = Roller.Veteriner)]   // Sadece veterinerler
+[Authorize(Roles = Roller.Veteriner)]   // sadece veterinerler
 public class VeterinerPaneliController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -25,14 +25,14 @@ public class VeterinerPaneliController : Controller
 
     private string KullaniciId => _userManager.GetUserId(User)!;
 
-    // Giriş yapan kullanıcının veteriner kaydı
+    // giriş yapan veterinerin kaydı
     private async Task<Veteriner?> BenGetir()
     {
         var kullaniciId = KullaniciId;
         return await _context.Veterinerler.FirstOrDefaultAsync(v => v.KullaniciId == kullaniciId);
     }
 
-    // READ: sadece KENDİ randevularım (önce bekleyenler)
+    // sadece bu veterinerin randevuları, bekleyenler üstte
     public async Task<IActionResult> Index()
     {
         var ben = await BenGetir();
@@ -51,7 +51,7 @@ public class VeterinerPaneliController : Controller
         return View(randevular);
     }
 
-    // UPDATE: Onayla / Reddet (servis, randevunun bu veterinere ait olduğunu kontrol eder)
+    // onayla / reddet, randevu bu veterinerin mi servis bakıyor
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DurumDegistir(int id, RandevuDurumu yeniDurum)
@@ -66,7 +66,7 @@ public class VeterinerPaneliController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Muayene notu - GET
+    // muayene notu sayfası
     public async Task<IActionResult> MuayeneNotu(int id)
     {
         var kullaniciId = KullaniciId;
@@ -76,12 +76,12 @@ public class VeterinerPaneliController : Controller
             .FirstOrDefaultAsync(r => r.Id == id && r.Veteriner!.KullaniciId == kullaniciId);
 
         if (randevu == null)
-            return NotFound();   // başka veterinerin randevusuysa da 404
+            return NotFound();   // başka veterinerin randevusuysa 404
 
         return View(randevu);
     }
 
-    // Muayene notu - POST
+    // muayene notu kaydet
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> MuayeneNotu(int id, string muayeneNotu)

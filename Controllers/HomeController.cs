@@ -15,7 +15,7 @@ namespace VeterinerKlinigi.Controllers
             _context = context;
         }
 
-        // Ana sayfa: klinik bilgisi, hizmetler ve hekimler veritabanından gelir
+        // ana sayfa bilgileri veritabanından
         public async Task<IActionResult> Index()
         {
             ViewBag.Klinik = await _context.Klinikler.FirstOrDefaultAsync();

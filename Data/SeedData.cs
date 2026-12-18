@@ -2,7 +2,7 @@
 
 namespace VeterinerKlinigi.Data;
 
-// Rol adlarını tek yerde tutuyoruz; yazım hatası olmasın diye her yerde bunları kullanacağız
+// rol isimleri, yanlış yazmamak için sabit tuttum
 public static class Roller
 {
     public const string Admin = "Admin";
@@ -17,7 +17,7 @@ public static class SeedData
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
 
-        // 1) Roller yoksa oluştur
+        // roller yoksa oluştur
         foreach (var rol in new[] { Roller.Admin, Roller.Veteriner, Roller.Uye })
         {
             if (!await roleManager.RoleExistsAsync(rol))
@@ -26,7 +26,7 @@ public static class SeedData
             }
         }
 
-        // 2) Admin kullanıcısı yoksa oluştur
+        // admin yoksa oluştur
         const string adminEmail = "b231210013@sakarya.edu.tr";
         var admin = await userManager.FindByEmailAsync(adminEmail);
 
@@ -47,7 +47,7 @@ public static class SeedData
             }
         }
 
-        // 3) Admin rolünü ata
+        // admin rolü
         if (!await userManager.IsInRoleAsync(admin, Roller.Admin))
         {
             await userManager.AddToRoleAsync(admin, Roller.Admin);

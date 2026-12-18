@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace VeterinerKlinigi.Models;
 
-// Veteriner ekleme/düzenleme formu (tablo değil, form modeli)
+// veteriner formu için model
 public class VeterinerFormViewModel
 {
     public int Id { get; set; }
@@ -23,7 +23,7 @@ public class VeterinerFormViewModel
     [Display(Name = "Telefon")]
     public string? Telefon { get; set; }
 
-    // Giriş hesabı bilgileri (sadece yeni veteriner eklerken zorunlu)
+    // giriş bilgileri, sadece eklerken zorunlu
     [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin.")]
     [Display(Name = "Giriş E-postası")]
     public string? Email { get; set; }
@@ -33,11 +33,11 @@ public class VeterinerFormViewModel
     [Display(Name = "Şifre")]
     public string? Sifre { get; set; }
 
-    // İşaretlenen hizmetlerin Id'leri
+    // seçilen hizmetlerin id'leri
     [Display(Name = "Verebildiği Hizmetler")]
     public List<int> SeciliHizmetIdleri { get; set; } = new();
 
-    // Kutucukları çizmek için tüm hizmetler (formdan gelmez)
+    // checkboxlar için bütün hizmetler
     [ValidateNever]
     public List<Hizmet> TumHizmetler { get; set; } = new();
 }

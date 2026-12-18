@@ -2,10 +2,10 @@ using VeterinerKlinigi.Models;
 
 namespace VeterinerKlinigi.Services;
 
-// Boş bir randevu aralığı (hangi veteriner, hangi saat)
+// boş saat bilgisi
 public record UygunSaat(int VeterinerId, string VeterinerAdi, DateTime Baslangic, DateTime Bitis);
 
-// Servis metotlarının ortak sonuç tipi: başarılı mı, değilse neden?
+// servis sonucu: başarılı mı, değilse hata mesajı
 public class RandevuSonucu
 {
     public bool Basarili { get; init; }
@@ -16,8 +16,8 @@ public class RandevuSonucu
     public static RandevuSonucu Hatali(string mesaj) => new() { Basarili = false, Hata = mesaj };
 }
 
-// Randevu iş kuralları TEK BURADA yazılır.
-// MVC sayfaları, REST API ve MCP araçları hep bu servisi kullanır.
+// randevu kuralları burada
+// (MVC, API ve MCP hepsi bunu kullanıyor)
 public interface IRandevuServisi
 {
     Task<List<UygunSaat>> UygunSaatleriGetirAsync(int hizmetId, DateTime tarih, int? veterinerId = null);

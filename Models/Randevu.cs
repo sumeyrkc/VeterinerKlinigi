@@ -31,8 +31,8 @@ public class Randevu
     [Display(Name = "Tarih / Saat")]
     public DateTime BaslangicZamani { get; set; }
 
-    // Randevu alındığı andaki süre ve ücret saklanır.
-    // Hizmetin fiyatı sonradan değişse bile eski randevunun bilgisi bozulmaz.
+    // randevu alınınca süre ve fiyatı da kaydediyorum,
+    // fiyat sonradan değişirse eski randevular etkilenmesin
     [Display(Name = "Süre (dakika)")]
     public int SureDakika { get; set; }
 
@@ -50,7 +50,7 @@ public class Randevu
     [Display(Name = "Oluşturulma Tarihi")]
     public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
 
-    // Veritabanına yazılmaz; çakışma kontrolünde kullanılır.
+    // veritabanında yok, çakışma kontrolü için hesaplanıyor
     [NotMapped]
     public DateTime BitisZamani => BaslangicZamani.AddMinutes(SureDakika);
 }

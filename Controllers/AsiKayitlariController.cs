@@ -7,7 +7,7 @@ using VeterinerKlinigi.Models;
 
 namespace VeterinerKlinigi.Controllers;
 
-[Authorize(Roles = Roller.Uye)]   // Sadece üyeler (hayvan sahipleri)
+[Authorize(Roles = Roller.Uye)]   // sadece üyeler girebilir
 public class AsiKayitlariController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -21,7 +21,7 @@ public class AsiKayitlariController : Controller
 
     private string KullaniciId => _userManager.GetUserId(User)!;
 
-    // YETKİLENDİRME: hayvan sadece giriş yapan kullanıcıya aitse gelir
+    // hayvan bu kullanıcının değilse null
     private async Task<EvcilHayvan?> HayvaniGetir(int hayvanId)
     {
         var kullaniciId = KullaniciId;
@@ -29,7 +29,7 @@ public class AsiKayitlariController : Controller
             .FirstOrDefaultAsync(e => e.Id == hayvanId && e.SahipId == kullaniciId);
     }
 
-    // YETKİLENDİRME: aşı kaydı sadece, ait olduğu hayvan kullanıcınınsa gelir
+    // aşının hayvanı bu kullanıcının değilse null
     private async Task<AsiKaydi?> AsiyiGetir(int id)
     {
         var kullaniciId = KullaniciId;
@@ -38,7 +38,7 @@ public class AsiKayitlariController : Controller
             .FirstOrDefaultAsync(a => a.Id == id && a.EvcilHayvan!.SahipId == kullaniciId);
     }
 
-    // CREATE - GET: /AsiKayitlari/Create?hayvanId=5
+    // aşı ekleme formu
     public async Task<IActionResult> Create(int hayvanId)
     {
         var hayvan = await HayvaniGetir(hayvanId);
@@ -49,12 +49,12 @@ public class AsiKayitlariController : Controller
         return View(new AsiKaydi { EvcilHayvanId = hayvanId, YapildigiTarih = DateTime.Today });
     }
 
-    // CREATE - POST
+    // ekleme formu gönderilince
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(AsiKaydi asi)
     {
-        // Formdan gelen hayvan Id'si gerçekten bu kullanıcının mı?
+        // formdan gelen hayvan id'si bu kullanıcının mı
         var hayvan = await HayvaniGetir(asi.EvcilHayvanId);
         if (hayvan == null)
             return NotFound();
@@ -74,7 +74,7 @@ public class AsiKayitlariController : Controller
         return RedirectToAction("Details", "EvcilHayvanlar", new { id = asi.EvcilHayvanId });
     }
 
-    // UPDATE - GET
+    // düzenleme formu
     public async Task<IActionResult> Edit(int id)
     {
         var asi = await AsiyiGetir(id);
@@ -85,7 +85,7 @@ public class AsiKayitlariController : Controller
         return View(asi);
     }
 
-    // UPDATE - POST
+    // düzenleme kaydedilince
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, AsiKaydi form)
@@ -104,7 +104,7 @@ public class AsiKayitlariController : Controller
             return View(form);
         }
 
-        // Sadece izin verilen alanlar güncellenir (hayvan değiştirilemez)
+        // sadece bu alanları güncelliyorum
         asi.AsiAdi = form.AsiAdi;
         asi.YapildigiTarih = form.YapildigiTarih;
         asi.SonrakiDozTarihi = form.SonrakiDozTarihi;
@@ -115,7 +115,7 @@ public class AsiKayitlariController : Controller
         return RedirectToAction("Details", "EvcilHayvanlar", new { id = asi.EvcilHayvanId });
     }
 
-    // DELETE - GET
+    // silme onay sayfası
     public async Task<IActionResult> Delete(int id)
     {
         var asi = await AsiyiGetir(id);
@@ -125,7 +125,7 @@ public class AsiKayitlariController : Controller
         return View(asi);
     }
 
-    // DELETE - POST
+    // silme işlemi
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
@@ -142,7 +142,7 @@ public class AsiKayitlariController : Controller
         return RedirectToAction("Details", "EvcilHayvanlar", new { id = hayvanId });
     }
 
-    // Özel doğrulama kuralları
+    // tarih kontrolleri
     private void TarihKontrol(AsiKaydi asi)
     {
         if (asi.YapildigiTarih.Date > DateTime.Today)

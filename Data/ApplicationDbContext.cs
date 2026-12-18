@@ -4,7 +4,7 @@ using VeterinerKlinigi.Models;
 
 namespace VeterinerKlinigi.Data;
 
-// IdentityDbContext: üyelik tablolarını (kullanıcılar, roller) da içeren hazır DbContext
+// IdentityDbContext kullanıyorum, kullanıcı ve rol tabloları da geliyor
 public class ApplicationDbContext : IdentityDbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
@@ -12,7 +12,7 @@ public class ApplicationDbContext : IdentityDbContext
     {
     }
 
-    // Her DbSet veritabanında bir tabloya karşılık gelir
+    // tablolar
     public DbSet<Klinik> Klinikler { get; set; }
     public DbSet<Hizmet> Hizmetler { get; set; }
     public DbSet<Veteriner> Veterinerler { get; set; }
@@ -23,10 +23,10 @@ public class ApplicationDbContext : IdentityDbContext
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        // Identity tablolarının oluşması için bu satır şart
+        // bu olmazsa Identity tabloları oluşmuyor
         base.OnModelCreating(builder);
 
-        // Randevusu olan veteriner veya hizmet silinemesin (geçmiş kayıtlar korunsun)
+        // randevusu olan veteriner veya hizmet silinemesin
         builder.Entity<Randevu>()
             .HasOne(r => r.Veteriner)
             .WithMany(v => v.Randevular)
@@ -39,7 +39,7 @@ public class ApplicationDbContext : IdentityDbContext
             .HasForeignKey(r => r.HizmetId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Başlangıç verileri (Seed): uygulama ilk açıldığında hazır gelsin
+        // başlangıç verileri
         builder.Entity<Klinik>().HasData(new Klinik
         {
             Id = 1,

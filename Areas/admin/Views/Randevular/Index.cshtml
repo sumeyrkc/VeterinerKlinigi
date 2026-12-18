@@ -6,7 +6,7 @@
 
 <h2 class="mb-3">Randevular</h2>
 
-<!-- Durum filtresi -->
+<!-- duruma göre filtre -->
 <div class="btn-group mb-3 flex-wrap">
     <a asp-action="Index" class="btn btn-outline-dark @(secili == null ? "active" : "")">Tümü</a>
     @foreach (RandevuDurumu d in Enum.GetValues<RandevuDurumu>())

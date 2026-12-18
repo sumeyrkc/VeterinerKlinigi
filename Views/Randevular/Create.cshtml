@@ -14,7 +14,7 @@
 }
 else
 {
-    <!-- 1. ADIM: seçim formu (GET) -->
+    <!-- 1. adım: hayvan, hizmet, tarih seçimi -->
     <div class="card mb-4">
         <div class="card-body">
             <h5 class="card-title">1. Hayvan, hizmet ve tarih seçin</h5>
@@ -54,7 +54,7 @@ else
     {
         var tarih = Model.Tarih!.Value;
 
-        <!-- 2. ADIM: boş saatler -->
+        <!-- 2. adım: boş saatler -->
         <div class="card mb-4">
             <div class="card-body">
                 <h5 class="card-title">2. Boş saatlerden birini seçin</h5>
@@ -91,7 +91,7 @@ else
             </div>
         </div>
 
-        <!-- Alternatif: saati elle gir (uygun değilse sistem nedenini söyler) -->
+        <!-- saati elle girme, uygun değilse hata mesajı geliyor -->
         <div class="card">
             <div class="card-body">
                 <h5 class="card-title">veya saati kendiniz girin</h5>

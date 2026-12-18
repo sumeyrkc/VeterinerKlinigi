@@ -11,25 +11,25 @@ using VeterinerKlinigi.Services;
 
 namespace VeterinerKlinigi.Mcp;
 
-// Yapay zekâ asistanının çağırabileceği MCP araçları.
-// İş kuralları burada YAZILMAZ: MVC sayfaları ve REST API ile aynı servisler kullanılır.
+// MCP araçları
+// kuralları burada tekrar yazmadım, servisleri kullanıyorum
 [McpServerToolType]
 public static class KlinikAraclari
 {
     private static readonly JsonSerializerOptions JsonAyarlari = new()
     {
         WriteIndented = true,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping   // Türkçe karakterler okunaklı kalsın
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping   // Türkçe karakterler bozulmasın
     };
 
     private static string Json(object nesne) => JsonSerializer.Serialize(nesne, JsonAyarlari);
 
-    // MCP anahtarıyla doğrulanan kullanıcının Id'si
+    // anahtarla giriş yapan kullanıcının id'si
     private static string KullaniciId(IHttpContextAccessor erisim) =>
         erisim.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier)
         ?? throw new InvalidOperationException("Kimliği doğrulanmamış istek.");
 
-    // 1) OKUMA: hizmet listesi (diğer araçlar için hizmetId buradan öğrenilir)
+    // hizmetler (hizmetId buradan bulunuyor)
     [McpServerTool(Name = "hizmetler")]
     [Description("Klinikte sunulan hizmetleri (Id, ad, süre, ücret) listeler. Diğer araçlarda gereken hizmetId buradan öğrenilir.")]
     public static async Task<string> Hizmetler(ApplicationDbContext context)
@@ -42,7 +42,7 @@ public static class KlinikAraclari
         return Json(liste);
     }
 
-    // 2) OKUMA: uygun_saatler(hizmetId, tarih)
+    // uygun_saatler
     [McpServerTool(Name = "uygun_saatler")]
     [Description("Belirtilen hizmet ve tarih için o gün boş olan veteriner hekimleri ve saatleri listeler.")]
     public static async Task<string> UygunSaatler(
@@ -75,7 +75,7 @@ public static class KlinikAraclari
         return Json(new { hizmet = hizmet.Ad, sureDakika = hizmet.SureDakika, tarih = gun.ToString("yyyy-MM-dd"), hekimler });
     }
 
-    // 3) OKUMA: asi_takvimi(hayvanAdi) – sadece kullanıcının kendi hayvanları
+    // asi_takvimi
     [McpServerTool(Name = "asi_takvimi")]
     [Description("Kullanıcının evcil hayvanının geçmiş aşılarını ve yaklaşan aşı tarihlerini döner. Örn: 'Pamuk'un bir sonraki aşısı ne zaman?'")]
     public static async Task<string> AsiTakvimi(
@@ -91,7 +91,7 @@ public static class KlinikAraclari
         return Json(takvimler);
     }
 
-    // 4) OKUMA: kullanıcının randevuları
+    // randevularim
     [McpServerTool(Name = "randevularim")]
     [Description("Kullanıcının evcil hayvanlarına ait randevuları (tarih, hizmet, hekim, durum) listeler.")]
     public static async Task<string> Randevularim(ApplicationDbContext context, IHttpContextAccessor erisim)
@@ -110,7 +110,7 @@ public static class KlinikAraclari
         return Json(randevular.Select(r => r.ToDto()).ToList());
     }
 
-    // 5) YAZMA: randevu_olustur(...) – "Bekliyor" durumunda randevu oluşturur
+    // randevu_olustur (veri yazan araç)
     [McpServerTool(Name = "randevu_olustur")]
     [Description("Kullanıcının evcil hayvanı için 'Bekliyor' durumunda randevu oluşturur. Saat uygun değilse veya çakışma varsa nedenini açıklar.")]
     public static async Task<string> RandevuOlustur(
@@ -128,7 +128,7 @@ public static class KlinikAraclari
                                     CultureInfo.InvariantCulture, DateTimeStyles.None, out var baslangic))
             return "Hata: tarihSaat yyyy-MM-dd HH:mm biçiminde olmalıdır (ör. 2026-12-18 10:30).";
 
-        // Hayvan sadece kullanıcının kendi hayvanları arasında aranır
+        // sadece kendi hayvanlarında arıyor
         var hayvanlar = await context.EvcilHayvanlar
             .Where(e => e.SahipId == kullaniciId && e.Ad == hayvanAdi)
             .ToListAsync();
@@ -138,7 +138,7 @@ public static class KlinikAraclari
         if (hayvanlar.Count > 1)
             return $"'{hayvanAdi}' adında birden fazla hayvanınız var; lütfen web sitesinden randevu alın.";
 
-        // İş kuralları servisten: müsaitlik, çakışma (süre dahil), hizmet kontrolü...
+        // kontrollerin hepsi serviste
         var sonuc = await randevuServisi.RandevuOlusturAsync(kullaniciId, hayvanlar[0].Id, hizmetId, veterinerId, baslangic);
 
         if (!sonuc.Basarili)

@@ -11,7 +11,7 @@ namespace VeterinerKlinigi.Api;
 
 [ApiController]
 [Route("api/evcil-hayvanlar")]
-[Authorize(AuthenticationSchemes = "Identity.Application," + McpAnahtarDogrulayici.SemaAdi, Roles = Roller.Uye)]   // giriş yoksa 401, rol yoksa 403
+[Authorize(AuthenticationSchemes = "Identity.Application," + McpAnahtarDogrulayici.SemaAdi, Roles = Roller.Uye)]   // giriş yoksa 401, yetki yoksa 403
 public class EvcilHayvanlarApiController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
@@ -26,7 +26,7 @@ public class EvcilHayvanlarApiController : ControllerBase
         _asiServisi = asiServisi;
     }
 
-    // GET api/evcil-hayvanlar  → sadece kendi hayvanlarım
+    // GET api/evcil-hayvanlar
     [HttpGet]
     public async Task<ActionResult<List<EvcilHayvanDto>>> Listele()
     {
@@ -40,14 +40,14 @@ public class EvcilHayvanlarApiController : ControllerBase
         return Ok(liste);
     }
 
-    // GET api/evcil-hayvanlar/1/asilar  → aşı geçmişi ve yaklaşan aşılar
+    // GET api/evcil-hayvanlar/1/asilar
     [HttpGet("{id:int}/asilar")]
     public async Task<ActionResult<AsiTakvimiDto>> AsiTakvimi(int id)
     {
         var takvim = await _asiServisi.AsiTakvimiGetirAsync(_userManager.GetUserId(User)!, id);
 
         if (takvim == null)
-            return NotFound(new HataDto("Evcil hayvan bulunamadı."));   // başkasınınsa da 404
+            return NotFound(new HataDto("Evcil hayvan bulunamadı."));   // başkasınınsa 404
 
         return Ok(takvim);
     }

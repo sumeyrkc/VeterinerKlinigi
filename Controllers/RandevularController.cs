@@ -9,12 +9,12 @@ using VeterinerKlinigi.Services;
 
 namespace VeterinerKlinigi.Controllers;
 
-[Authorize(Roles = Roller.Uye)]   // Hayvan sahiplerinin randevu sayfaları
+[Authorize(Roles = Roller.Uye)]   // hayvan sahipleri için
 public class RandevularController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<IdentityUser> _userManager;
-    private readonly IRandevuServisi _randevuServisi;   // iş kuralları servisi
+    private readonly IRandevuServisi _randevuServisi;
 
     public RandevularController(ApplicationDbContext context, UserManager<IdentityUser> userManager,
                                 IRandevuServisi randevuServisi)
@@ -26,7 +26,7 @@ public class RandevularController : Controller
 
     private string KullaniciId => _userManager.GetUserId(User)!;
 
-    // READ: Randevularım (sadece kendi hayvanlarımın randevuları)
+    // kendi hayvanlarımın randevuları
     public async Task<IActionResult> Index()
     {
         var kullaniciId = KullaniciId;
@@ -41,7 +41,7 @@ public class RandevularController : Controller
         return View(randevular);
     }
 
-    // CREATE - GET: 1) hayvan/hizmet/tarih seç  2) boş saatleri göster
+    // önce hayvan/hizmet/tarih seçiliyor, sonra boş saatler geliyor
     public async Task<IActionResult> Create(int? evcilHayvanId, int? hizmetId, DateTime? tarih)
     {
         var kullaniciId = KullaniciId;
@@ -64,7 +64,7 @@ public class RandevularController : Controller
 
         if (evcilHayvanId != null && hizmetId != null && tarih != null)
         {
-            // Seçilen hayvan gerçekten bu kullanıcının mı?
+            // seçilen hayvan bu kullanıcının mı
             if (!await _context.EvcilHayvanlar.AnyAsync(e => e.Id == evcilHayvanId && e.SahipId == kullaniciId))
                 return NotFound();
 
@@ -72,7 +72,7 @@ public class RandevularController : Controller
             if (vm.SeciliHizmet == null)
                 return NotFound();
 
-            // Boş saatleri SERVİS hesaplar
+            // boş saatleri servis hesaplıyor
             vm.UygunSaatler = await _randevuServisi.UygunSaatleriGetirAsync(hizmetId.Value, tarih.Value);
 
             vm.Veterinerler = await _context.Veterinerler
@@ -84,7 +84,7 @@ public class RandevularController : Controller
         return View(vm);
     }
 
-    // CREATE - POST: randevuyu oluştur (kurallar serviste)
+    // randevu oluşturma
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(int evcilHayvanId, int hizmetId, int veterinerId,
@@ -95,7 +95,7 @@ public class RandevularController : Controller
 
         if (!sonuc.Basarili)
         {
-            // Uygun değilse kullanıcıyı NEDENİYLE uyar
+            // uygun değilse hata mesajını göster
             TempData["Hata"] = sonuc.Hata;
             return RedirectToAction(nameof(Create),
                 new { evcilHayvanId, hizmetId, tarih = tarih.ToString("yyyy-MM-dd") });
@@ -105,7 +105,7 @@ public class RandevularController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // UPDATE (iptal) - POST
+    // randevu iptali
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Iptal(int id)

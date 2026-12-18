@@ -14,7 +14,7 @@ public class AsiServisi : IAsiServisi
         _context = context;
     }
 
-    // Tek hayvan (Id ile) – sadece sahibi görebilir
+    // id ile, sadece sahibi görebilir
     public async Task<AsiTakvimiDto?> AsiTakvimiGetirAsync(string sahipId, int evcilHayvanId)
     {
         var hayvan = await _context.EvcilHayvanlar
@@ -24,7 +24,7 @@ public class AsiServisi : IAsiServisi
         return hayvan == null ? null : TakvimOlustur(hayvan);
     }
 
-    // Ada göre (MCP: "Pamuk'un aşıları") – sadece kullanıcının kendi hayvanlarında arar
+    // isimle arama (MCP için), sadece kendi hayvanlarında
     public async Task<List<AsiTakvimiDto>> AsiTakvimiAdaGoreAsync(string sahipId, string hayvanAdi)
     {
         var hayvanlar = await _context.EvcilHayvanlar
@@ -35,7 +35,7 @@ public class AsiServisi : IAsiServisi
         return hayvanlar.Select(TakvimOlustur).ToList();
     }
 
-    // LINQ: geçmiş aşılar (yeniden eskiye) ve yaklaşan dozlar (yakından uzağa)
+    // geçmiş aşılar ve yaklaşan dozlar
     private static AsiTakvimiDto TakvimOlustur(EvcilHayvan hayvan)
     {
         var gecmis = hayvan.AsiKayitlari

@@ -23,14 +23,14 @@ public class HizmetlerApiController : ControllerBase
         var sorgu = _context.Hizmetler.AsQueryable();
 
         if (maxUcret != null)
-            sorgu = sorgu.Where(h => h.Ucret <= maxUcret);   // LINQ filtre
+            sorgu = sorgu.Where(h => h.Ucret <= maxUcret);   // filtre
 
         var liste = await sorgu
             .OrderBy(h => h.Ad)
             .Select(h => new HizmetDto(h.Id, h.Ad, h.Aciklama, h.SureDakika, h.Ucret))
             .ToListAsync();
 
-        return Ok(liste);   // 200
+        return Ok(liste);
     }
 
     // GET api/hizmetler/3
@@ -39,7 +39,7 @@ public class HizmetlerApiController : ControllerBase
     {
         var h = await _context.Hizmetler.FindAsync(id);
         if (h == null)
-            return NotFound(new HataDto("Hizmet bulunamadı."));   // 404
+            return NotFound(new HataDto("Hizmet bulunamadı."));
 
         return Ok(new HizmetDto(h.Id, h.Ad, h.Aciklama, h.SureDakika, h.Ucret));
     }

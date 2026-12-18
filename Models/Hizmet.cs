@@ -27,6 +27,6 @@ public class Hizmet
     [Display(Name = "Ücret (₺)")]
     public decimal Ucret { get; set; }
 
-    // Bu hizmeti verebilen veterinerler (çoka-çok ilişki)
+    // bu hizmeti veren veterinerler (çoka çok)
     public ICollection<Veteriner> Veterinerler { get; set; } = new List<Veteriner>();
 }

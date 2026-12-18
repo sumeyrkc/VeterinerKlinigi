@@ -17,7 +17,7 @@ public class MusaitliklerController : Controller
         _context = context;
     }
 
-    // GET: /Admin/Musaitlikler?veterinerId=1
+    // veterinerin müsaitlikleri
     public async Task<IActionResult> Index(int veterinerId)
     {
         var veteriner = await _context.Veterinerler
@@ -30,7 +30,7 @@ public class MusaitliklerController : Controller
         return View(veteriner);
     }
 
-    // POST: yeni müsaitlik ekle
+    // müsaitlik ekleme
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ekle(Musaitlik musaitlik)
@@ -41,17 +41,17 @@ public class MusaitliklerController : Controller
         var klinik = await _context.Klinikler.FirstAsync();
         string? hata = null;
 
-        // Kural 1: bitiş, başlangıçtan sonra olmalı
+        // bitiş başlangıçtan önce olamaz
         if (musaitlik.BitisSaati <= musaitlik.BaslangicSaati)
         {
             hata = "Bitiş saati başlangıç saatinden sonra olmalıdır.";
         }
-        // Kural 2: kliniğin çalışma saatleri içinde olmalı
+        // klinik saatleri dışında olmasın
         else if (musaitlik.BaslangicSaati < klinik.AcilisSaati || musaitlik.BitisSaati > klinik.KapanisSaati)
         {
             hata = $"Müsaitlik, kliniğin çalışma saatleri ({klinik.AcilisSaati:hh\\:mm} - {klinik.KapanisSaati:hh\\:mm}) içinde olmalıdır.";
         }
-        // Kural 3: aynı gün içinde başka bir aralıkla çakışmamalı
+        // aynı gün çakışan aralık olmasın
         else if (await _context.Musaitlikler.AnyAsync(m =>
                      m.VeterinerId == musaitlik.VeterinerId &&
                      m.Gun == musaitlik.Gun &&
@@ -75,7 +75,7 @@ public class MusaitliklerController : Controller
         return RedirectToAction(nameof(Index), new { veterinerId = musaitlik.VeterinerId });
     }
 
-    // POST: müsaitlik sil
+    // müsaitlik silme
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Sil(int id)

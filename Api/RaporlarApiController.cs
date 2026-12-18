@@ -21,7 +21,7 @@ public class RaporlarApiController : ControllerBase
     }
 
     // GET api/raporlar/hizmetler?baslangic=2026-12-01&bitis=2026-12-31
-    // Hizmet türüne göre randevu sayısı ve ciro (LINQ GroupBy)
+    // hizmete göre randevu sayısı ve ciro
     [HttpGet("hizmetler")]
     public async Task<ActionResult<List<HizmetRaporDto>>> HizmetRaporu([FromQuery] DateTime? baslangic,
                                                                        [FromQuery] DateTime? bitis)
@@ -42,7 +42,7 @@ public class RaporlarApiController : ControllerBase
                 g.Key,
                 g.Count(),
                 g.Count(r => r.Durum == RandevuDurumu.Tamamlandi),
-                // Ciro: onaylanmış ve tamamlanmış randevuların ücreti
+                // ciroya onaylanan ve tamamlananlar giriyor
                 g.Sum(r => r.Durum == RandevuDurumu.Tamamlandi || r.Durum == RandevuDurumu.Onaylandi ? r.Ucret : 0m)))
             .ToListAsync();
 

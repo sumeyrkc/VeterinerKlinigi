@@ -3,7 +3,7 @@ using VeterinerKlinigi.Services;
 
 namespace VeterinerKlinigi.Models;
 
-// "Randevu Al" sayfasının modeli (tablo değil, sayfa modeli)
+// randevu al sayfası için model
 public class RandevuAlViewModel
 {
     // 1. adımda seçilenler
@@ -11,14 +11,14 @@ public class RandevuAlViewModel
     public int? HizmetId { get; set; }
     public DateTime? Tarih { get; set; }
 
-    // Açılır listeler
+    // dropdownlar
     public List<SelectListItem> Hayvanlar { get; set; } = new();
     public List<SelectListItem> Hizmetler { get; set; } = new();
 
-    // 2. adım: arama sonucu
+    // 2. adım sonucu
     public Hizmet? SeciliHizmet { get; set; }
     public List<UygunSaat> UygunSaatler { get; set; } = new();
-    public List<Veteriner> Veterinerler { get; set; } = new();   // hizmeti veren veterinerler
+    public List<Veteriner> Veterinerler { get; set; } = new();   // bu hizmeti veren veterinerler
 
     public bool Arandi => EvcilHayvanId != null && HizmetId != null && Tarih != null;
 }

@@ -24,7 +24,7 @@ public class RandevularController : Controller
         _randevuServisi = randevuServisi;
     }
 
-    // READ: tüm randevular, isteğe bağlı durum filtresi (LINQ)
+    // tüm randevular, istenirse duruma göre filtre
     public async Task<IActionResult> Index(RandevuDurumu? durum)
     {
         var sorgu = _context.Randevular
@@ -45,7 +45,7 @@ public class RandevularController : Controller
         return View(randevular);
     }
 
-    // UPDATE: Onayla / Reddet / İptal (kurallar serviste)
+    // onayla / reddet / iptal
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DurumDegistir(int id, RandevuDurumu yeniDurum, RandevuDurumu? durum)
@@ -61,7 +61,7 @@ public class RandevularController : Controller
         return RedirectToAction(nameof(Index), new { durum });
     }
 
-    // DELETE - GET
+    // silme onay sayfası
     public async Task<IActionResult> Delete(int id)
     {
         var randevu = await _context.Randevular
@@ -76,7 +76,7 @@ public class RandevularController : Controller
         return View(randevu);
     }
 
-    // DELETE - POST
+    // silme işlemi
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)

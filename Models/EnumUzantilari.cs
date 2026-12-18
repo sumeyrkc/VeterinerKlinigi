@@ -3,8 +3,8 @@ using System.Reflection;
 
 namespace VeterinerKlinigi.Models;
 
-// Enum değerlerinin [Display(Name = "...")] ile verilen Türkçe adını döndürür
-// Örn: RandevuDurumu.Onaylandi.GorunenAd() → "Onaylandı"
+// enum'un Display adını döndürüyor
+// Onaylandi yerine Onaylandı yazsın diye
 public static class EnumUzantilari
 {
     public static string GorunenAd(this Enum deger)

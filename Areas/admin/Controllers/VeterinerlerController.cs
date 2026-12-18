@@ -20,22 +20,22 @@ public class VeterinerlerController : Controller
         _userManager = userManager;
     }
 
-    // READ: liste
+    // liste
     public async Task<IActionResult> Index()
     {
         var veterinerler = await _context.Veterinerler
-            .Include(v => v.Hizmetler)            // ilişkili hizmetleri de getir
+            .Include(v => v.Hizmetler)   // hizmetleri de yükle
             .OrderBy(v => v.AdSoyad)
             .ToListAsync();
 
-        // Kullanıcı Id → e-posta sözlüğü (listede giriş e-postasını göstermek için)
+        // listede mailleri göstermek için
         ViewBag.Emailler = await _context.Users
             .ToDictionaryAsync(u => u.Id, u => u.Email ?? "");
 
         return View(veterinerler);
     }
 
-    // CREATE - GET
+    // ekleme formu
     public async Task<IActionResult> Create()
     {
         var vm = new VeterinerFormViewModel
@@ -45,18 +45,18 @@ public class VeterinerlerController : Controller
         return View(vm);
     }
 
-    // CREATE - POST
+    // ekleme formu gönderilince
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(VeterinerFormViewModel vm)
     {
-        // Yeni veteriner için e-posta ve şifre zorunlu
+        // yeni veteriner eklerken mail ve şifre şart
         if (string.IsNullOrWhiteSpace(vm.Email))
             ModelState.AddModelError(nameof(vm.Email), "Giriş e-postası zorunludur.");
         if (string.IsNullOrWhiteSpace(vm.Sifre))
             ModelState.AddModelError(nameof(vm.Sifre), "Şifre zorunludur.");
 
-        // Aynı e-posta ile başka kullanıcı var mı?
+        // bu mail zaten kayıtlı mı
         if (!string.IsNullOrWhiteSpace(vm.Email) && await _userManager.FindByEmailAsync(vm.Email) != null)
             ModelState.AddModelError(nameof(vm.Email), "Bu e-posta ile kayıtlı bir kullanıcı zaten var.");
 
@@ -66,7 +66,7 @@ public class VeterinerlerController : Controller
             return View(vm);
         }
 
-        // 1) Giriş hesabını oluştur
+        // 1) giriş hesabı
         var kullanici = new IdentityUser
         {
             UserName = vm.Email,
@@ -83,10 +83,10 @@ public class VeterinerlerController : Controller
             return View(vm);
         }
 
-        // 2) Veteriner rolünü ver
+        // 2) veteriner rolü
         await _userManager.AddToRoleAsync(kullanici, Roller.Veteriner);
 
-        // 3) Veteriner kaydını oluştur ve seçilen hizmetleri bağla
+        // 3) veteriner kaydı ve hizmetleri
         var veteriner = new Veteriner
         {
             AdSoyad = vm.AdSoyad,
@@ -105,7 +105,7 @@ public class VeterinerlerController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // UPDATE - GET
+    // düzenleme formu
     public async Task<IActionResult> Edit(int id)
     {
         var veteriner = await _context.Veterinerler
@@ -133,7 +133,7 @@ public class VeterinerlerController : Controller
         return View(vm);
     }
 
-    // UPDATE - POST
+    // düzenleme kaydedilince
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, VeterinerFormViewModel vm)
@@ -158,7 +158,7 @@ public class VeterinerlerController : Controller
         veteriner.Uzmanlik = vm.Uzmanlik;
         veteriner.Telefon = vm.Telefon;
 
-        // Hizmetleri baştan ayarla: önce hepsini kaldır, sonra seçilenleri ekle
+        // önce hizmetleri temizleyip seçilenleri tekrar ekliyorum
         veteriner.Hizmetler.Clear();
         var seciliHizmetler = await _context.Hizmetler
             .Where(h => vm.SeciliHizmetIdleri.Contains(h.Id))
@@ -172,7 +172,7 @@ public class VeterinerlerController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // DELETE - GET
+    // silme onay sayfası
     public async Task<IActionResult> Delete(int id)
     {
         var veteriner = await _context.Veterinerler.FindAsync(id);
@@ -182,7 +182,7 @@ public class VeterinerlerController : Controller
         return View(veteriner);
     }
 
-    // DELETE - POST
+    // silme işlemi
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
@@ -191,7 +191,7 @@ public class VeterinerlerController : Controller
         if (veteriner == null)
             return NotFound();
 
-        // İş kuralı: randevusu olan veteriner silinemez
+        // randevusu olan veteriner silinmesin
         if (await _context.Randevular.AnyAsync(r => r.VeterinerId == id))
         {
             TempData["Hata"] = "Bu veterinere ait randevular olduğu için silinemez.";
@@ -201,7 +201,7 @@ public class VeterinerlerController : Controller
         _context.Veterinerler.Remove(veteriner);
         await _context.SaveChangesAsync();
 
-        // Giriş hesabını da sil
+        // giriş hesabını da siliyorum
         if (veteriner.KullaniciId != null)
         {
             var kullanici = await _userManager.FindByIdAsync(veteriner.KullaniciId);
@@ -213,7 +213,7 @@ public class VeterinerlerController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Yardımcı metot: formdaki kutucuklar için tüm hizmetler
+    // formdaki checkboxlar için
     private Task<List<Hizmet>> HizmetleriGetir()
     {
         return _context.Hizmetler.OrderBy(h => h.Ad).ToListAsync();

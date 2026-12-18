@@ -5,7 +5,7 @@
     var veterinerler = ViewBag.Veterinerler as List<Veteriner> ?? new();
 }
 
-<!-- Karşılama -->
+<!-- üst kısım -->
 <div class="p-5 mb-4 rounded-4 text-white" style="background: linear-gradient(135deg, #0d6efd, #20c997);">
     <h1 class="display-5 fw-bold">🐾 @(klinik?.Ad ?? "Veteriner Kliniği")</h1>
     <p class="fs-5 mb-4">Evcil dostlarınızın muayene, aşı ve bakım randevularını online alın; aşı takvimini kolayca takip edin.</p>
@@ -31,7 +31,7 @@
 </div>
 
 <div class="row g-4">
-    <!-- Hizmetler -->
+    <!-- hizmet kartları -->
     <div class="col-lg-8">
         <h3 class="mb-3">Hizmetlerimiz</h3>
         <div class="row g-3">
@@ -54,7 +54,7 @@
         </div>
     </div>
 
-    <!-- Klinik bilgileri -->
+    <!-- klinik bilgileri -->
     <div class="col-lg-4">
         <h3 class="mb-3">Klinik Bilgileri</h3>
         <div class="card shadow-sm mb-4">

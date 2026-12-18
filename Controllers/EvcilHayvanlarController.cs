@@ -7,7 +7,7 @@ using VeterinerKlinigi.Models;
 
 namespace VeterinerKlinigi.Controllers;
 
-[Authorize(Roles = Roller.Uye)]   // Sadece üyeler (hayvan sahipleri)
+[Authorize(Roles = Roller.Uye)]   // sadece üyeler girebilir
 public class EvcilHayvanlarController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -19,10 +19,10 @@ public class EvcilHayvanlarController : Controller
         _userManager = userManager;
     }
 
-    // Giriş yapan kullanıcının Id'si
+    // giriş yapan kullanıcı
     private string KullaniciId => _userManager.GetUserId(User)!;
 
-    // YETKİLENDİRME: hayvanı sadece sahibi ise getirir, değilse null döner
+    // hayvan giriş yapan kişiye ait değilse null geliyor
     private async Task<EvcilHayvan?> HayvaniGetir(int id)
     {
         var kullaniciId = KullaniciId;
@@ -30,7 +30,7 @@ public class EvcilHayvanlarController : Controller
             .FirstOrDefaultAsync(e => e.Id == id && e.SahipId == kullaniciId);
     }
 
-    // READ: sadece benim hayvanlarım
+    // sadece kendi hayvanlarım
     public async Task<IActionResult> Index()
     {
         var kullaniciId = KullaniciId;
@@ -43,7 +43,7 @@ public class EvcilHayvanlarController : Controller
         return View(hayvanlar);
     }
 
-    // READ: detay (aşı kayıtlarıyla birlikte)
+    // detay, aşılarla birlikte
     public async Task<IActionResult> Details(int id)
     {
         var kullaniciId = KullaniciId;
@@ -52,18 +52,18 @@ public class EvcilHayvanlarController : Controller
             .FirstOrDefaultAsync(e => e.Id == id && e.SahipId == kullaniciId);
 
         if (hayvan == null)
-            return NotFound();   // başkasının hayvanıysa da 404
+            return NotFound();   // başkasının hayvanıysa 404
 
         return View(hayvan);
     }
 
-    // CREATE - GET
+    // ekleme formu
     public IActionResult Create()
     {
         return View();
     }
 
-    // CREATE - POST
+    // ekleme formu gönderilince
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(EvcilHayvan hayvan)
@@ -73,7 +73,7 @@ public class EvcilHayvanlarController : Controller
         if (!ModelState.IsValid)
             return View(hayvan);
 
-        hayvan.SahipId = KullaniciId;   // sahibi formdan DEĞİL, oturumdan alıyoruz
+        hayvan.SahipId = KullaniciId;   // sahibi formdan değil giriş yapan kullanıcıdan alıyorum
 
         _context.EvcilHayvanlar.Add(hayvan);
         await _context.SaveChangesAsync();
@@ -82,7 +82,7 @@ public class EvcilHayvanlarController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // UPDATE - GET
+    // düzenleme formu
     public async Task<IActionResult> Edit(int id)
     {
         var hayvan = await HayvaniGetir(id);
@@ -92,12 +92,12 @@ public class EvcilHayvanlarController : Controller
         return View(hayvan);
     }
 
-    // UPDATE - POST
+    // düzenleme kaydedilince
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, EvcilHayvan form)
     {
-        var hayvan = await HayvaniGetir(id);   // önce sahiplik kontrolü
+        var hayvan = await HayvaniGetir(id);   // önce hayvan bu kullanıcının mı diye bakıyorum
         if (hayvan == null)
             return NotFound();
 
@@ -109,7 +109,7 @@ public class EvcilHayvanlarController : Controller
             return View(form);
         }
 
-        // Sadece izin verdiğimiz alanları güncelliyoruz (SahipId değiştirilemez)
+        // sadece bu alanları güncelliyorum, SahipId değişmesin
         hayvan.Ad = form.Ad;
         hayvan.Tur = form.Tur;
         hayvan.Irk = form.Irk;
@@ -122,7 +122,7 @@ public class EvcilHayvanlarController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // DELETE - GET
+    // silme onay sayfası
     public async Task<IActionResult> Delete(int id)
     {
         var hayvan = await HayvaniGetir(id);
@@ -132,7 +132,7 @@ public class EvcilHayvanlarController : Controller
         return View(hayvan);
     }
 
-    // DELETE - POST
+    // silme işlemi
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
@@ -141,7 +141,7 @@ public class EvcilHayvanlarController : Controller
         if (hayvan == null)
             return NotFound();
 
-        // İş kuralı: bekleyen veya onaylı randevusu olan hayvan silinemez
+        // aktif randevusu olan hayvan silinmesin
         bool aktifRandevuVar = await _context.Randevular.AnyAsync(r =>
             r.EvcilHayvanId == id &&
             (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi));
@@ -159,7 +159,7 @@ public class EvcilHayvanlarController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // Özel doğrulama: doğum tarihi gelecekte olamaz
+    // doğum tarihi ileri bir tarih olamaz
     private void DogumTarihiKontrol(EvcilHayvan hayvan)
     {
         if (hayvan.DogumTarihi.Date > DateTime.Today)

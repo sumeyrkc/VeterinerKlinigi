@@ -17,7 +17,7 @@ public class KlinikController : Controller
         _context = context;
     }
 
-    // GET: /Admin/Klinik/Edit
+    // klinik bilgileri
     public async Task<IActionResult> Edit()
     {
         var klinik = await _context.Klinikler.FirstOrDefaultAsync();
@@ -27,12 +27,12 @@ public class KlinikController : Controller
         return View(klinik);
     }
 
-    // POST: /Admin/Klinik/Edit
+    // kaydet
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(Klinik klinik)
     {
-        // İş kuralı: kapanış saati açılıştan sonra olmalı
+        // kapanış saati açılıştan önce olamaz
         if (klinik.KapanisSaati <= klinik.AcilisSaati)
         {
             ModelState.AddModelError(nameof(Klinik.KapanisSaati),

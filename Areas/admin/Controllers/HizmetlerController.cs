@@ -17,54 +17,54 @@ public class HizmetlerController : Controller
         _context = context;
     }
 
-    // READ - GET: /Admin/Hizmetler
+    // liste
     public async Task<IActionResult> Index()
     {
         var hizmetler = await _context.Hizmetler
-            .OrderBy(h => h.Ad)          // LINQ: ada göre sırala
+            .OrderBy(h => h.Ad)
             .ToListAsync();
 
         return View(hizmetler);
     }
 
-    // CREATE - GET: boş formu göster
+    // ekleme formu
     public IActionResult Create()
     {
         return View();
     }
 
-    // CREATE - POST: formu kaydet
+    // ekleme formu gönderilince
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Hizmet hizmet)
     {
         if (!ModelState.IsValid)
-            return View(hizmet);              // hata varsa formu hatalarla geri göster
+            return View(hizmet);
 
         _context.Hizmetler.Add(hizmet);
-        await _context.SaveChangesAsync();   // veritabanına yaz
+        await _context.SaveChangesAsync();
 
         TempData["Basari"] = "Hizmet eklendi.";
         return RedirectToAction(nameof(Index));
     }
 
-    // UPDATE - GET: dolu formu göster
+    // düzenleme formu
     public async Task<IActionResult> Edit(int id)
     {
         var hizmet = await _context.Hizmetler.FindAsync(id);
         if (hizmet == null)
-            return NotFound();                // 404
+            return NotFound();
 
         return View(hizmet);
     }
 
-    // UPDATE - POST: değişiklikleri kaydet
+    // düzenleme kaydedilince
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Hizmet hizmet)
     {
         if (id != hizmet.Id)
-            return BadRequest();              // 400
+            return BadRequest();
 
         if (!ModelState.IsValid)
             return View(hizmet);
@@ -76,7 +76,7 @@ public class HizmetlerController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // DELETE - GET: "emin misiniz?" sayfası
+    // silme onay sayfası
     public async Task<IActionResult> Delete(int id)
     {
         var hizmet = await _context.Hizmetler.FindAsync(id);
@@ -86,7 +86,7 @@ public class HizmetlerController : Controller
         return View(hizmet);
     }
 
-    // DELETE - POST: gerçekten sil
+    // silme işlemi
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
@@ -95,7 +95,7 @@ public class HizmetlerController : Controller
         if (hizmet == null)
             return NotFound();
 
-        // İş kuralı: randevusu olan hizmet silinemez
+        // randevusu olan hizmet silinmesin
         bool randevusuVar = await _context.Randevular.AnyAsync(r => r.HizmetId == id);
         if (randevusuVar)
         {

@@ -2,9 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinigi.Dtos;
 
-// DTO (Data Transfer Object): API'nin dışarıya verdiği sade veri şekilleri.
-// Entity'leri (veritabanı sınıflarını) doğrudan döndürmüyoruz; böylece
-// SahipId, KullaniciId gibi iç alanlar dışarı sızmaz ve döngüsel ilişki sorunu olmaz.
+// API'de entity yerine bunları döndürüyorum, SahipId gibi alanlar dışarı çıkmasın diye
 
 public record HizmetDto(int Id, string Ad, string? Aciklama, int SureDakika, decimal Ucret);
 
@@ -26,7 +24,7 @@ public record HizmetRaporDto(string Hizmet, int RandevuSayisi, int TamamlananSay
 
 public record HataDto(string Hata);
 
-// POST api/randevular gövdesi
+// POST api/randevular için gelen veri
 public class RandevuOlusturDto
 {
     [Required(ErrorMessage = "EvcilHayvanId zorunludur.")]

@@ -14,14 +14,14 @@ public class Veteriner
     [Required(ErrorMessage = "Uzmanlık alanı zorunludur.")]
     [StringLength(200)]
     [Display(Name = "Uzmanlık Alanları")]
-    public string Uzmanlik { get; set; } = string.Empty;   // örn: "Küçük hayvan, Cerrahi"
+    public string Uzmanlik { get; set; } = string.Empty;   // ör: Küçük hayvan, Cerrahi
 
     [Phone(ErrorMessage = "Geçerli bir telefon numarası girin.")]
     [StringLength(20)]
     [Display(Name = "Telefon")]
     public string? Telefon { get; set; }
 
-    // Veterinerin sisteme giriş yaptığı kullanıcı hesabının Id'si (Identity)
+    // veterinerin giriş hesabı
     public string? KullaniciId { get; set; }
 
     public ICollection<Hizmet> Hizmetler { get; set; } = new List<Hizmet>();

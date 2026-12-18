@@ -2,7 +2,7 @@
 
 namespace VeterinerKlinigi.Models;
 
-// Kayıt formundan gelen veriler (veritabanı tablosu DEĞİL, sadece form modeli)
+// kayıt formu için model
 public class KayitViewModel
 {
     [Required(ErrorMessage = "E-posta zorunludur.")]
