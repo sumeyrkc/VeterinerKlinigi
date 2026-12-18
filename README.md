@@ -170,7 +170,39 @@ Başka bir üyenin hayvanının, aşı kaydının veya randevusunun id'si adres 
 
 ## 4. Ekran Görüntüleri
 
-<!-- EKRAN_GORUNTULERI -->
+### Üye Ol (istemci tarafı doğrulama)
+
+Form gönderilmeden önce jQuery Validation ile Türkçe uyarılar gösterilir; aynı kurallar sunucuda da (`ModelState`) kontrol edilir. Kayıt olan kullanıcıya otomatik olarak **Üye** rolü verilir.
+
+![Üye ol](docs/ekranlar/web-uye-ol.png)
+
+### Admin
+
+| Admin Paneli | Veteriner Yönetimi |
+|---|---|
+| ![Admin paneli](docs/ekranlar/web-admin-paneli.png) | ![Veterinerler](docs/ekranlar/web-veterinerler.png) |
+
+| Hekim Müsaitlik Saatleri | Randevu Onay Ekranı (durum filtresi) |
+|---|---|
+| ![Müsaitlik](docs/ekranlar/web-musaitlik.png) | ![Admin randevular](docs/ekranlar/web-admin-randevular.png) |
+
+### Üye (Hayvan Sahibi)
+
+| Evcil Hayvanlarım | Randevularım |
+|---|---|
+| ![Evcil hayvanlarım](docs/ekranlar/web-evcil-hayvanlarim.png) | ![Randevularım](docs/ekranlar/web-randevularim.png) |
+
+**Randevu Al:** Boş saatler, hekimin müsaitliği ve mevcut randevular (hizmet süresi dahil) dikkate alınarak
+listelenir. Örnekte 21.12 10:00-10:30 arası dolu olduğu için 15 dakikalık Aşı hizmetinde 10:00 ve 10:15 listelenmiyor.
+
+![Randevu al](docs/ekranlar/web-randevu-al.png)
+
+### Veteriner
+
+Veteriner yalnızca kendi randevularını görür, onaylar/reddeder ve muayene notu girer:
+
+![Veteriner paneli](docs/ekranlar/web-veteriner-paneli.png)
+
 
 ---
 
@@ -268,4 +300,21 @@ npx @modelcontextprotocol/inspector
 - **URL:** `https://localhost:7068/mcp`
 - **Header:** `Authorization: Bearer <anahtarınız>`
 
-<!-- MCP_EKRAN_GORUNTULERI -->
+### MCP Inspector ile Test
+
+**Bağlantı:** Streamable HTTP, `Authorization: Bearer` başlığı ile bağlandı, 5 araç listelendi.
+
+![MCP bağlantısı](docs/ekranlar/mcp-baglanti.png)
+
+**`asi_takvimi`**: "Pamuk'un aşıları ne zaman?" sorusunun cevabı doğrudan uygulamadan geliyor:
+
+![asi_takvimi](docs/ekranlar/mcp-asi-takvimi.png)
+
+**`uygun_saatler`**: 21.12.2026 için Genel Muayene (30 dk) boş saatleri (hizmet süresi müsaitlik bitişini aşmayacak şekilde hesaplanıyor):
+
+![uygun_saatler](docs/ekranlar/mcp-uygun-saatler.png)
+
+**`randevu_olustur`** (veri yazan araç): randevu "Bekliyor" durumunda oluşturuldu ve web sitesindeki admin/veteriner panellerine düştü:
+
+![randevu_olustur](docs/ekranlar/mcp-randevu-olustur.png)
+
